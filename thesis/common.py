@@ -18,18 +18,21 @@ MAX = True # measured at max H
 MEAN = True
 PEAK = True # measured at max tide
 TIDE = True
-PERCENTILE = 99.9
+PERCENTILE = 100
 dt = 24
 dt_base = 24
 num_latent_states = 5
 n_PCA = 10
-enc_width = 24
+
+INNER_STEPS = 3
+INNER_SIZE = 1e-2
+
 dyn_width = 32
 rec_width = 24
 num_epochs_Adam = 100
-num_epochs_BFGS = 500   
-weight_direction = 0.1
-learning_rate = 1e-3   
+num_epochs_BFGS = 4000
+weight_direction = 0
+learning_rate = 1e-4
 
 SIGNAL_TABLE = [     # name, switched on, {PERCENTILE: (min, max)}
     ("hmean",    MEAN,          {99: (0.22, 13.72), 99.9: (0.16, 26.07), 100: (0.11, 35.54)}),
@@ -50,7 +53,7 @@ SIGNAL_NAMES = [name for name, on, _ in SIGNAL_TABLE if on]
 SIGNAL_RANGES = {name: ranges[PERCENTILE] for name, on, ranges in SIGNAL_TABLE if on}
 
 OUTPUT_TABLE = [     # name, switched on, {PERCENTILE: (min, max)}
-    ("y", True, {99: (0.0, 157), 99.9: (-608, 697), 100: (0.0, 331)}),
+    ("y", True, {99: (0.0, 157), 99.9: (-608, 697), 100: (-683, 745)}),
 ]
 OUTPUT_RANGES = {name: ranges[PERCENTILE] for name, on, ranges in OUTPUT_TABLE if on}
 
@@ -87,10 +90,11 @@ normalization = {
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = REPO_ROOT / 'thesis' / 'data' /'data.npy'
 
-RUN_TAG = "noPCA"  # optional tag to distinguish runs with the same settings
+RUN_TAG = ""  # optional tag to distinguish runs with the same settings
 season = "-".join(p['name'][len("season_"):] for p in problem['input_parameters'] if p['name'].startswith("season_")) or "none"
 RUN_NAME = (f"lat{num_latent_states}_pca{n_PCA}_season-{season}_w{dyn_width}x{rec_width}_lr{learning_rate:g}_dir{weight_direction:g}"
-            f"_adam{num_epochs_Adam}_bfgs{num_epochs_BFGS}_seed{SEED}_mean{MEAN}_peak{PEAK}_max{MAX}_tide{TIDE}_percentile{PERCENTILE}" + (f"_{RUN_TAG}" if RUN_TAG else ""))
+            f"_adam{num_epochs_Adam}_bfgs{num_epochs_BFGS}_seed{SEED}_mean{MEAN}_peak{PEAK}_max{MAX}_tide{TIDE}_percentile{PERCENTILE}"
+            f"_profile_meta{INNER_STEPS}x{INNER_SIZE:g}" + (f"_{RUN_TAG}" if RUN_TAG else ""))
 RUN_DIR = REPO_ROOT / 'thesis' / 'model' / RUN_NAME
 MODEL_DIR = RUN_DIR / 'trained_model'   
 HISTORY_PATH = RUN_DIR / 'training_history.npz'
@@ -181,15 +185,7 @@ class LDNetModel:
         self.dt_base = dt_base
         self.reconstruction_batch_size = reconstruction_batch_size
 
-        input_shape_enc = (len(problem['input_parameters']),)
-        self.NNenc = tf.keras.Sequential([
-            tf.keras.Input(shape=input_shape_enc),
-            tf.keras.layers.Dense(enc_width, activation=tf.nn.tanh),
-            tf.keras.layers.Dense(enc_width, activation=tf.nn.tanh),
-            tf.keras.layers.Dense(num_latent_states)
-        ])
-
-        input_shape_dyn = (num_latent_states + len(problem['input_parameters']) - n_PCA + len(problem['input_signals']),)
+        input_shape_dyn = (num_latent_states + len(problem['input_parameters']) + len(problem['input_signals']),)
         self.NNdyn = tf.keras.Sequential([
             tf.keras.Input(shape=input_shape_dyn),
             tf.keras.layers.Dense(dyn_width, activation=tf.nn.tanh),
@@ -208,42 +204,57 @@ class LDNetModel:
         ])
  
     def summary(self):
-        self.NNenc.summary()
         self.NNdyn.summary()
         self.NNrec.summary()
  
     @property
     def trainable_variables(self):
-        return self.NNenc.variables + self.NNdyn.variables + self.NNrec.variables
+        return self.NNdyn.variables + self.NNrec.variables
+
+    def initial_state(self, dataset):
+        observed = dataset['out_fields'][:, 0, :, :]
+        signals_0 = dataset['inp_signals'][:, 0, :]
+        state = tf.zeros((dataset['num_samples'], self.num_latent_states), dtype=tf.float64)
+        for _ in range(INNER_STEPS):
+            with tf.GradientTape() as tape:
+                tape.watch(state)
+                error = tf.reduce_mean(tf.square(self.reconstruct_output(dataset, state[:, None, :], signals_0[:, None, :])[:, 0] - observed), axis=(1, 2))
+                total = tf.reduce_sum(error)
+            state = state - INNER_SIZE * tape.gradient(total, state)
+        return state
  
     def evolve_dynamics(self, dataset):
-        parameters = dataset['inp_parameters'][:, n_PCA:]
-        state = self.NNenc(dataset['inp_parameters'])
+        state = self.initial_state(dataset)
         state_history = tf.TensorArray(tf.float64, size=dataset['num_times'])
         state_history = state_history.write(0, state)
         dt_ref = self.normalization['time']['time_constant']
  
         for i in tf.range(dataset['num_times'] - 1):
-            state = state + self.dt / dt_ref * self.NNdyn(tf.concat([state, parameters, dataset['inp_signals'][:, i, :]], axis=-1))
+            state = state + self.dt / dt_ref * self.NNdyn(tf.concat([state, dataset['inp_parameters'], dataset['inp_signals'][:, i, :]], axis=-1))
             state_history = state_history.write(i + 1, state)
  
         return tf.transpose(state_history.stack(), perm=(1, 0, 2))
  
-    def reconstruct_output(self, dataset, states):
+    def reconstruct_output(self, dataset, states, signals=None):
+        if signals is None:
+            signals = dataset['inp_signals']
+        num_times = states.shape[1]
+        batch_size = self.reconstruction_batch_size if num_times > 1 else dataset['num_samples']    # one time step is small: no need to split
         outputs = []
-        for start in range(0, dataset['num_samples'], self.reconstruction_batch_size):
-            stop = min(start + self.reconstruction_batch_size, dataset['num_samples'])
+        # split as it was running out of memory
+        for start in range(0, dataset['num_samples'], batch_size):
+            stop = min(start + batch_size, dataset['num_samples'])
             states_batch = states[start:stop]
-            signals_batch = dataset['inp_signals'][start:stop]
-            points_batch = dataset['points_full'][start:stop]
+            signals_batch = signals[start:stop]
+            points_batch = dataset['points_full'][start:stop, :num_times]
 
             states_expanded = tf.broadcast_to(
                 tf.expand_dims(states_batch, axis=2),
-                [stop - start, dataset['num_times'], dataset['num_points'], self.num_latent_states],
+                [stop - start, num_times, dataset['num_points'], self.num_latent_states],
             )
             inp_signals_expanded = tf.broadcast_to(
                 tf.expand_dims(signals_batch, axis=2),
-                [stop - start, dataset['num_times'], dataset['num_points'], len(self.problem['input_signals'])],
+                [stop - start, num_times, dataset['num_points'], len(self.problem['input_signals'])],
             )
             outputs.append(self.NNrec(tf.concat([
                 states_expanded,
@@ -252,9 +263,6 @@ class LDNetModel:
             ], axis=3)))
 
         output = tf.concat(outputs, axis=0)
-        # nonlinear transformation to compress long tails
-        alpha = 0.05
-        output = (output ** 3 + alpha * output) / (1 + alpha)
         return output
     
     def __call__(self, dataset):
@@ -267,7 +275,6 @@ class LDNetModel:
         model_dir = Path(model_dir)
         model_dir.mkdir(parents=True, exist_ok=True)
         # Keras 3 native format requires the .keras extension.
-        self.NNenc.save(str(model_dir / 'NNenc.keras'))
         self.NNdyn.save(str(model_dir / 'NNdyn.keras'))
         self.NNrec.save(str(model_dir / 'NNrec.keras'))
  
@@ -291,7 +298,6 @@ class LDNetModel:
             dt_base,
             reconstruction_batch_size,
         )
-        model.NNenc = tf.keras.models.load_model(str(model_dir / 'NNenc.keras'))
         model.NNdyn = tf.keras.models.load_model(str(model_dir / 'NNdyn.keras'))
         model.NNrec = tf.keras.models.load_model(str(model_dir / 'NNrec.keras'))
         return model

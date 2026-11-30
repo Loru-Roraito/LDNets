@@ -11,12 +11,12 @@ import numpy as np
 from datetime import datetime
 from numpy.lib.stride_tricks import sliding_window_view
 
-DAYS_N = 28 # number of days in a sample
+DAYS_N = 112 # number of days in a sample
 HOUR_N = 24 # number of hours in a day 
 WAVE_N = 12 # number of expected wave measurements per day
 TIDE_N = 24 # number of expected tide measurements per day
 OFFSET = 10 # 10 = windows from 10:00 to 10:00 (aligned with the survey), 0 = calendar days
-STRIDE = 7  # stride between windows (1 = daily)
+STRIDE = 28  # stride between windows (1 = daily)
 # minimum share of values for a window to be valid
 MIN_SURVEY = 0.5
 MIN_WAVE = 9 / 12 
