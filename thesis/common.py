@@ -30,7 +30,7 @@ INNER_SIZE = 1e-2
 dyn_width = 32
 rec_width = 24
 num_epochs_Adam = 100
-num_epochs_BFGS = 4000
+num_epochs_BFGS = 5000
 weight_direction = 0
 learning_rate = 1e-4
 
