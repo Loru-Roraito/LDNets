@@ -115,3 +115,42 @@ training (BFGS)...
 [2026-12-02 12:48:17] epoch  760   -   training loss: 4.442e-03   -   validation loss 1.679e-02
 [2026-12-02 12:48:33] epoch  770   -   training loss: 4.432e-03   -   validation loss 1.654e-02  *
 [2026-12-02 12:48:53] epoch  780   -   training loss: 4.422e-03   -   validation loss 1.664e-02
+[2026-12-02 12:49:17] epoch  790   -   training loss: 4.413e-03   -   validation loss 1.658e-02
+[2026-12-02 12:49:41] epoch  800   -   training loss: 4.406e-03   -   validation loss 1.662e-02
+[2026-12-02 12:50:05] epoch  810   -   training loss: 4.399e-03   -   validation loss 1.665e-02
+[2026-12-02 12:50:32] epoch  820   -   training loss: 4.389e-03   -   validation loss 1.680e-02
+[2026-12-02 12:50:55] epoch  830   -   training loss: 4.381e-03   -   validation loss 1.698e-02
+[2026-12-02 12:51:20] epoch  840   -   training loss: 4.374e-03   -   validation loss 1.686e-02
+[2026-12-02 12:51:45] epoch  850   -   training loss: 4.366e-03   -   validation loss 1.653e-02  *
+[2026-12-02 12:52:09] epoch  860   -   training loss: 4.359e-03   -   validation loss 1.630e-02  *
+[2026-12-02 12:52:32] epoch  870   -   training loss: 4.352e-03   -   validation loss 1.649e-02
+[2026-12-02 12:52:56] epoch  880   -   training loss: 4.346e-03   -   validation loss 1.627e-02  *
+[2026-12-02 12:53:20] epoch  890   -   training loss: 4.338e-03   -   validation loss 1.607e-02  *
+[2026-12-02 12:53:42] epoch  900   -   training loss: 4.331e-03   -   validation loss 1.608e-02
+[2026-12-02 12:54:06] epoch  910   -   training loss: 4.325e-03   -   validation loss 1.584e-02  *
+[2026-12-02 12:54:30] epoch  920   -   training loss: 4.318e-03   -   validation loss 1.562e-02  *
+[2026-12-02 12:54:53] epoch  930   -   training loss: 4.311e-03   -   validation loss 1.579e-02
+[2026-12-02 12:55:15] epoch  940   -   training loss: 4.305e-03   -   validation loss 1.591e-02
+[2026-12-02 12:55:42] epoch  950   -   training loss: 4.299e-03   -   validation loss 1.599e-02
+[2026-12-02 12:56:05] epoch  960   -   training loss: 4.293e-03   -   validation loss 1.625e-02
+[2026-12-02 12:56:29] epoch  970   -   training loss: 4.286e-03   -   validation loss 1.641e-02
+[2026-12-02 12:56:52] epoch  980   -   training loss: 4.279e-03   -   validation loss 1.615e-02
+[2026-12-02 12:57:14] epoch  990   -   training loss: 4.271e-03   -   validation loss 1.663e-02
+[2026-12-02 12:57:38] epoch 1000   -   training loss: 4.263e-03   -   validation loss 1.689e-02
+[2026-12-02 12:58:02] epoch 1010   -   training loss: 4.256e-03   -   validation loss 1.719e-02
+[2026-12-02 12:58:27] epoch 1020   -   training loss: 4.250e-03   -   validation loss 1.694e-02
+[2026-12-02 12:58:51] epoch 1030   -   training loss: 4.242e-03   -   validation loss 1.714e-02
+[2026-12-02 12:59:14] epoch 1040   -   training loss: 4.236e-03   -   validation loss 1.725e-02
+[2026-12-02 12:59:40] epoch 1050   -   training loss: 4.230e-03   -   validation loss 1.749e-02
+[2026-12-02 13:00:05] epoch 1060   -   training loss: 4.224e-03   -   validation loss 1.795e-02
+[2026-12-02 13:00:30] epoch 1070   -   training loss: 4.218e-03   -   validation loss 1.792e-02
+[2026-12-02 13:00:48] epoch 1080   -   training loss: 4.212e-03   -   validation loss 1.809e-02
+[2026-12-02 13:01:05] epoch 1090   -   training loss: 4.208e-03   -   validation loss 1.801e-02
+[2026-12-02 13:01:24] epoch 1100   -   training loss: 4.203e-03   -   validation loss 1.799e-02
+restored the weights of epoch 920 (validation loss 1.562e-02)
+Model saved to /home/davide/LDNets/thesis/model/combo_seed42/trained_model
+History saved to /home/davide/LDNets/thesis/model/combo_seed42/training_history.npz
+Run folder: /home/davide/LDNets/thesis/model/combo_seed42
+training time: 50.3 min
+test (real surveys only, profile units): rmse 57.97, mae 39.49, bias 1.227, skill -0.05206, rmse_persistence 56.52, rmse_d1_28 41.39, rmse_d29_56 56.49, rmse_d57_84 63.54, rmse_d85_111 67.84, rmse_storm 73.55, skill_storm -0.03506, n_storm_windows 41, rmse_pred_tide 66.71, rmse_obs_tide 55.72, n_pred_tide_windows 70, rmse_volume 25.56, rmse_shoreline 19.08, storm_rmse_volume 19.57, storm_skill_volume -0.5956, storm_ratio_volume 0.7778, storm_corr_volume 0.02855, n_storm_impacts 281, n_storms 26, n_windows 159, n_surveys 5463
+appended to /home/davide/LDNets/thesis/model/results.csv
