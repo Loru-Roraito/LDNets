@@ -1,7 +1,20 @@
 # %%
+# Usage:  python thesis/visualize.py                  the run described by the settings in common.py
+#         python thesis/visualize.py upper5_seed42    a run folder in thesis/model (settings read from its settings.json)
 import os
+import sys
+import json
+from pathlib import Path
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+_thesis = Path(__file__).resolve().parent
+sys.path.insert(0, str(_thesis))
+if len(sys.argv) > 1:
+    _settings = json.loads((_thesis / "model" / sys.argv[1] / "settings.json").read_text())
+    if not _settings.get("EXPERIMENT"):
+        sys.exit(f"{sys.argv[1]} was not made by sweep.py: set its settings in common.py and run without an argument")
+    os.environ["LDNETS_OVERRIDES"] = json.dumps(_settings.get("OVERRIDES", {}))
+    os.environ["LDNETS_EXPERIMENT"] = _settings["EXPERIMENT"]
 import matplotlib
 matplotlib.use('TkAgg')
 import matplotlib.pyplot as plt
@@ -67,6 +80,8 @@ split_of_window = np.asarray(raw_dataset["split"])
 valid_indices = np.flatnonzero(raw_dataset["valid"] | (split_of_window == 3))   
 real = np.asarray(raw_dataset["real"])[valid_indices]                     
 check_names = list(raw_dataset["check_names"])
+saved_signals = list(raw_dataset["sign_names"])
+raw_dataset["signal_columns"] = [saved_signals.index(s["name"]) for s in problem["input_signals"]]
 failed_checks = [", ".join(name for name, ok in zip(check_names, row) if not ok) for row in np.asarray(raw_dataset["checks"])[valid_indices]]
 
 dataset_all = common.make_dataset(raw_dataset, valid_indices)

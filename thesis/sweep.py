@@ -70,6 +70,10 @@ STAGES = {
         "sub30": {"POINTS_SUBSAMPLE": 30},
         "adam_paper": {"learning_rate": 1e-2, "num_epochs_Adam": 200},
     }),
+    6: ("training stride (base = 28 days); put the best settings of stages 2-5 in BASE first", {
+        "stride14": {"TRAIN_STRIDE": 14},
+        "stride7": {"TRAIN_STRIDE": 7},
+    }),
     7: ("predict the change from the day-0 survey (RESIDUAL)", {
         "res": {"RESIDUAL": True},
         "res_rec_no_signals": {"RESIDUAL": True, "REC_SIGNALS": False},
@@ -83,9 +87,9 @@ STAGES = {
         "storm5": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "STORM_WEIGHT": 5},
         "combo": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "UPPER_WEIGHT": 5, "VOLUME_WEIGHT": 1e-2, "STORM_WEIGHT": 5},
     }),
-    6: ("training stride (base = 28 days); put the best settings of stages 2-5 in BASE first", {
-        "stride14": {"TRAIN_STRIDE": 14},
-        "stride7": {"TRAIN_STRIDE": 7},
+    9: ("follow-up on upper-profile weighting", {
+        "upper10": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "UPPER_WEIGHT": 10},
+        "upper5_long": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "UPPER_WEIGHT": 5, "num_epochs_BFGS": 3000},
     }),
 }
 
