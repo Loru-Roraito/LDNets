@@ -1,0 +1,168 @@
+"""
+Test error of a trained run in profile units, on the real surveys only (interpolated days are left out).
+
+    python thesis/evaluate.py      # evaluates the run of the current settings in common.py
+
+train.py calls evaluate() at the end of every run. Each call appends one row to thesis/model/results.csv,
+so all runs can be compared on the same numbers whatever their normalization or loss weights.
+
+Columns
+  rmse, mae, bias        error over all test surveys (units of the profile data)
+  skill                  1 - MSE_model / MSE_persistence, where persistence = the day-0 profile kept unchanged
+                         (> 0: better than assuming no change; 1: perfect)
+  rmse_d1_28 ...         RMSE by lead time (days since the start of the window)
+  rmse_storm, skill_storm    the quarter of test windows with the highest daily max H^2
+  rmse_pred_tide         windows with more than 10% harmonically predicted tide (no surge in the input)
+  rmse_volume, rmse_shoreline   error of the profile indicators of events.py on every test survey
+                         (volume above y = 0 in m3/m, shoreline = y = 0 crossing in m)
+  storm_* (needs data/storms.csv, made by events.py): storms with a real survey before and after them inside a
+                         test window; predicted vs observed volume change (m3/m) across the storm.
+                         storm_skill_volume = 1 - MSE / mean(observed change^2): > 0 beats "no change"
+                         storm_ratio_volume = predicted / observed mean change (1 = right size, < 1 = too weak)
+"""
+import os
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+import csv
+import json
+from datetime import datetime
+
+import numpy as np
+import pandas as pd
+import tensorflow as tf
+
+import common
+import events
+from network import utils
+
+RESULTS_PATH = common.REPO_ROOT / 'thesis' / 'model' / 'results.csv'
+LEAD_BINS = [(1, 28), (29, 56), (57, 84), (85, 111)]
+
+
+def _rmse(error):
+    return float(np.sqrt(np.mean(error ** 2))) if error.size else float('nan')
+
+
+def _skill(error, error_persistence):
+    if not error.size:
+        return float('nan')
+    return float(1 - np.mean(error ** 2) / np.mean(error_persistence ** 2))
+
+
+def metrics(model, dataset):
+    idx = dataset['mask_idx'].numpy()                       # [M x 2]: window, day
+    norm = utils.analyze_normalization(common.problem, common.normalization)
+    denormalize = lambda v: utils.normalize_back(np.asarray(v), norm['out_fields_min'], norm['out_fields_max'], axis=len(v.shape) - 1)
+    prediction = denormalize(model.predict_surveys(dataset))[..., 0]                   # [M x points]
+    target = denormalize(dataset['target'])[..., 0]
+    day0 = denormalize(dataset['out_fields'][:, 0])[..., 0]                            # [windows x points]
+    error = prediction - target
+    error_persistence = day0[idx[:, 0]] - target
+
+    window = idx[:, 0]
+    day = idx[:, 1]
+    raw = np.load(common.DATA_PATH, allow_pickle=True)[()]
+    samples = dataset['sample_indices']
+
+    # storm windows: top quarter of the test windows by the highest daily max H^2 (any h signal if hmax is off)
+    names = [s['name'] for s in common.problem['input_signals']]
+    h_name = 'hmax' if 'hmax' in names else next((n for n in names if n.startswith('h')), None)
+    result = {
+        'rmse': _rmse(error), 'mae': float(np.mean(np.abs(error))), 'bias': float(np.mean(error)),
+        'skill': _skill(error, error_persistence), 'rmse_persistence': _rmse(error_persistence),
+    }
+    for first, last in LEAD_BINS:
+        rows = (day >= first) & (day <= last)
+        result[f'rmse_d{first}_{last}'] = _rmse(error[rows])
+    if h_name is not None:
+        storm_level = raw['sign'][samples][:, :, list(raw['sign_names']).index(h_name)].max(axis=1)
+        storm = storm_level >= np.percentile(storm_level, 75)
+        rows = storm[window]
+        result['rmse_storm'] = _rmse(error[rows])
+        result['skill_storm'] = _skill(error[rows], error_persistence[rows])
+        result['n_storm_windows'] = int(storm.sum())
+    if 'tide_predicted' in raw:
+        predicted = raw['tide_predicted'][samples] > 0.1
+        result['rmse_pred_tide'] = _rmse(error[predicted[window]])
+        result['rmse_obs_tide'] = _rmse(error[~predicted[window]])
+        result['n_pred_tide_windows'] = int(predicted.sum())
+    # profile indicators on every test survey
+    x = np.asarray(raw['x'])
+    found_pred, found_true = events.indicators(prediction, x), events.indicators(target, x)
+    for name in ('volume', 'shoreline'):
+        result[f'rmse_{name}'] = float(np.sqrt(np.nanmean((found_pred[name] - found_true[name]) ** 2)))
+
+    storms_path = common.REPO_ROOT / 'thesis' / 'data' / 'storms.csv'
+    if storms_path.exists():
+        result.update(storm_metrics(model, dataset, raw, samples, denormalize, x, storms_path))
+
+    result['n_windows'] = int(dataset['num_samples'])
+    result['n_surveys'] = int(len(idx))
+    return result
+
+
+def storm_metrics(model, dataset, raw, samples, denormalize, x, storms_path):
+    """Predicted vs observed volume change across each storm whose pre- and post-storm surveys are in a test window."""
+    storms = pd.read_csv(storms_path, parse_dates=['pre_survey', 'post_survey']).dropna(subset=['pre_survey', 'post_survey'])
+    first_day = np.datetime64(common.START_DATE, 'D') + (np.asarray(raw['sample_dates'])[samples] // 24).astype('timedelta64[D]')
+    real = np.asarray(raw['real'])[samples]
+    pairs, storm_ids = [], []
+    for k, storm in storms.iterrows():
+        pre = (np.datetime64(storm['pre_survey'], 'D') - first_day).astype(int)
+        post = (np.datetime64(storm['post_survey'], 'D') - first_day).astype(int)
+        for w in np.flatnonzero((pre >= 0) & (post < real.shape[1])):
+            if real[w, pre[w]] and real[w, post[w]]:
+                pairs.append(((w, pre[w]), (w, post[w])))
+                storm_ids.append(k)
+    if not pairs:
+        return {'n_storm_impacts': 0}
+    idx = tf.constant(np.array(pairs).reshape(-1, 2), tf.int32)                      # pre, post, pre, post, ...
+    states = model.evolve_dynamics(dataset)
+    predicted = denormalize(model.reconstruct_at(dataset, states, idx))[..., 0].reshape(len(pairs), 2, -1)
+    observed = denormalize(tf.gather_nd(dataset['out_fields'], idx))[..., 0].reshape(len(pairs), 2, -1)
+    d_pred = np.diff(events.indicators(predicted, x)['volume'], axis=1)[:, 0]
+    d_true = np.diff(events.indicators(observed, x)['volume'], axis=1)[:, 0]
+    ok = np.isfinite(d_pred) & np.isfinite(d_true)
+    d_pred, d_true = d_pred[ok], d_true[ok]
+    return {
+        'storm_rmse_volume': _rmse(d_pred - d_true),
+        'storm_skill_volume': float(1 - np.mean((d_pred - d_true) ** 2) / np.mean(d_true ** 2)),
+        'storm_ratio_volume': float(np.mean(d_pred) / np.mean(d_true)) if np.mean(d_true) else float('nan'),
+        'storm_corr_volume': float(np.corrcoef(d_pred, d_true)[0, 1]) if len(d_true) > 2 else float('nan'),
+        'n_storm_impacts': int(ok.sum()),
+        'n_storms': int(len(set(np.asarray(storm_ids)[ok]))),
+    }
+
+
+def evaluate(model, dataset_tests, best_epoch=None, stopped_epoch=None, seconds=None):
+    result = metrics(model, dataset_tests)
+    print('test (real surveys only, profile units): ' + ', '.join(
+        f'{k} {v:.4g}' if isinstance(v, float) else f'{k} {v}' for k, v in result.items()))
+    row = {'date': datetime.now().strftime('%Y-%m-%d %H:%M'), 'run': common.RUN_NAME,
+           'experiment': common.EXPERIMENT, 'seed': common.SEED, 'train_stride': common.TRAIN_STRIDE,
+           'overrides': json.dumps(common.OVERRIDES, sort_keys=True),
+           'best_epoch': best_epoch, 'stopped_epoch': stopped_epoch,
+           'minutes': None if seconds is None else round(seconds / 60, 1), **result}
+    rows = []
+    if RESULTS_PATH.exists():
+        with open(RESULTS_PATH, newline='') as f:
+            rows = list(csv.DictReader(f))
+    rows.append(row)
+    columns = list(dict.fromkeys(k for r in rows for k in r))      # keeps the old columns, adds new ones
+    RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(RESULTS_PATH, 'w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f'appended to {RESULTS_PATH}')
+    return result
+
+
+if __name__ == '__main__':
+    _, _, dataset_tests = common.load_datasets()
+    model = common.LDNetModel.load(common.problem, common.normalization, common.num_latent_states,
+                                   common.dt, common.dt_base, common.MODEL_DIR)
+    best_epoch = None
+    if common.HISTORY_PATH.exists():
+        best_epoch = int(np.load(common.HISTORY_PATH)['best_epoch'])
+    evaluate(model, dataset_tests, best_epoch)

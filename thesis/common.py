@@ -1,4 +1,5 @@
 import os
+import json
 from pathlib import Path
 from network import utils
 import numpy as np
@@ -8,8 +9,6 @@ from datetime import datetime
 tf.keras.backend.set_floatx('float64')
 
 SEED = int(os.environ.get("LDNETS_SEED", "42"))
-tf.keras.utils.set_random_seed(SEED)
-tf.config.experimental.enable_op_determinism()
 
 START_DATE = datetime(1987, 1, 5)
 END_DATE = datetime(2024, 12, 24)
@@ -33,6 +32,39 @@ num_epochs_Adam = 100
 num_epochs_BFGS = 4000
 weight_direction = 0
 learning_rate = 1e-4
+PATIENCE = 1000    # stop a phase after this many epochs without a better validation loss (0 = never)
+
+# ideas from the LDNet paper test cases (TestCase_2-4); the defaults reproduce the earlier behaviour
+ALPHA_REG = 0          # L2 penalty on the weights, training loss only (TestCase_3: 4.7e-3, TestCase_4: 1.3e-3)
+REC_SIGNALS = True     # False: the profile depends on the forcing only through the latent state (TestCase_3, 4)
+POINTS_SUBSAMPLE = 0   # >0: train on this many random profile points per survey, fixed per run (TestCase_2-4); 0 = all 101
+# loss weighting, to make the storm response worth learning (defaults = plain MSE)
+UPPER_WEIGHT = 1       # weight of the profile points with x <= UPPER_X (beach and swash zone) relative to the others
+UPPER_X = 100          # m; the y = 0 shoreline is at x = 51 m on average
+VOLUME_WEIGHT = 0      # >0: add VOLUME_WEIGHT * mean(((predicted - observed volume above y = 0) / VOLUME_SCALE)^2)
+VOLUME_X = 150         # m; volume computed on the points with x <= VOLUME_X
+VOLUME_SCALE = 25      # m3/m; typical volume error, so the term is of order 1
+STORM_WEIGHT = 1       # weight of the surveys taken up to STORM_DAYS after a day with max H >= STORM_H, relative to the others
+STORM_DAYS = 7
+STORM_H = 3.84         # m; 99th percentile of H (the "major" storms of events.py)
+RESIDUAL = False       # True: profile(t) = day-0 survey + NNrec(s(t)) - NNrec(s(0)), with s(0) = 0: the network predicts the
+                       # change since day 0, so day 0 is exact and "no change" is the starting point (INNER_STEPS is ignored)
+
+# windows: data.npy holds windows every 7 days; each split keeps every STRIDE / 7-th one
+TRAIN_STRIDE = 28  # days; 7, 14, 28, ...
+VALID_STRIDE = 28  # fixed: the validation loss is computed every 10 epochs, so a small set keeps runs fast
+TEST_STRIDE = 7    # fixed: all the test windows, so every run is tested on the same set
+
+# sweep.py sets these: LDNETS_OVERRIDES = JSON of {setting: value}, LDNETS_EXPERIMENT = run name prefix
+OVERRIDES = json.loads(os.environ.get("LDNETS_OVERRIDES", "{}"))
+for _key, _value in OVERRIDES.items():
+    if _key not in globals():
+        raise KeyError(f"LDNETS_OVERRIDES: common.py has no setting {_key}")
+    globals()[_key] = _value
+EXPERIMENT = os.environ.get("LDNETS_EXPERIMENT", "")
+
+tf.keras.utils.set_random_seed(SEED)
+tf.config.experimental.enable_op_determinism()
 
 SIGNAL_TABLE = [     # name, switched on, {PERCENTILE: (min, max)}
     ("hmean",    MEAN,          {99: (0.22, 13.72), 99.9: (0.16, 26.07), 100: (0.11, 35.54)}),
@@ -44,16 +76,16 @@ SIGNAL_TABLE = [     # name, switched on, {PERCENTILE: (min, max)}
     ("dirmean",  MEAN,          {99: (0.55,  1.00), 99.9: (0.42,  1.00), 100: (0.33,  1.00)}),
     ("dirtide",  PEAK,          {99: (0.37,  1.00), 99.9: (0.24,  1.00), 100: (0.21,  1.00)}),
     ("dirmax",   MAX,           {99: (0.31,  1.00), 99.9: (0.21,  1.00), 100: (0.21,  1.00)}),
-    ("tidemean", MEAN and TIDE, {99: (1.48,  2.02), 99.9: (1.41,  2.21), 100: (1.39,  2.54)}),
-    ("tidetide", PEAK and TIDE, {99: (1.80,  2.50), 99.9: (1.68,  2.67), 100: (1.05,  3.04)}),
-    ("tidemax",  MAX and TIDE,  {99: (0.87,  2.36), 99.9: (0.71,  2.55), 100: (0.65,  3.04)}),
+    ("tidemean", MEAN and TIDE, {99: (1.50,  1.98), 99.9: (1.42,  2.15), 100: (1.39,  2.54)}),
+    ("tidetide", PEAK and TIDE, {99: (1.80,  2.47), 99.9: (1.68,  2.65), 100: (1.05,  3.04)}),
+    ("tidemax",  MAX and TIDE,  {99: (0.86,  2.33), 99.9: (0.70,  2.49), 100: (0.62,  3.04)}),
 ]
 
 SIGNAL_NAMES = [name for name, on, _ in SIGNAL_TABLE if on]
 SIGNAL_RANGES = {name: ranges[PERCENTILE] for name, on, ranges in SIGNAL_TABLE if on}
 
 OUTPUT_TABLE = [     # name, switched on, {PERCENTILE: (min, max)}
-    ("y", True, {99: (0.0, 157), 99.9: (-608, 697), 100: (-683, 745)}),
+    ("y", True, {99: (-571, 650), 99.9: (-620, 869), 100: (-703, 925)}),
 ]
 OUTPUT_RANGES = {name: ranges[PERCENTILE] for name, on, ranges in OUTPUT_TABLE if on}
 
@@ -94,7 +126,9 @@ RUN_TAG = ""  # optional tag to distinguish runs with the same settings
 season = "-".join(p['name'][len("season_"):] for p in problem['input_parameters'] if p['name'].startswith("season_")) or "none"
 RUN_NAME = (f"lat{num_latent_states}_pca{n_PCA}_season-{season}_w{dyn_width}x{rec_width}_lr{learning_rate:g}_dir{weight_direction:g}"
             f"_adam{num_epochs_Adam}_bfgs{num_epochs_BFGS}_seed{SEED}_mean{MEAN}_peak{PEAK}_max{MAX}_tide{TIDE}_percentile{PERCENTILE}"
-            f"_profile_meta{INNER_STEPS}x{INNER_SIZE:g}" + (f"_{RUN_TAG}" if RUN_TAG else ""))
+            f"_profile_meta{INNER_STEPS}x{INNER_SIZE:g}_stride{TRAIN_STRIDE}" + (f"_{RUN_TAG}" if RUN_TAG else ""))
+if EXPERIMENT:
+    RUN_NAME = f"{EXPERIMENT}_seed{SEED}"     # sweep runs: short name, the full settings are in settings.json
 RUN_DIR = REPO_ROOT / 'thesis' / 'model' / RUN_NAME
 MODEL_DIR = RUN_DIR / 'trained_model'   
 HISTORY_PATH = RUN_DIR / 'training_history.npz'
@@ -120,13 +154,13 @@ def parameters(raw, idx):
     season = [raw['season'][idx][:, SEASON_COLUMNS[p['name']]] for p in problem['input_parameters'] if p['name'] in SEASON_COLUMNS]
     return np.concatenate([scores, np.stack(season, axis=1)], axis=1) if SEASON else scores
 
-def make_dataset(raw, idx):
+def make_dataset(raw, idx, subsample=0):
     params = parameters(raw, idx)
     dataset = {
         'points': raw['x'][:, None],                                            # [num_points x num_coordinates]
         'times': raw['t'],                                                      # [num_times]
         'inp_parameters': params if params.shape[1] > 0 else None,              # [num_samples x (n_PCA + 2 if use_season)]
-        'inp_signals': raw['sign'][idx],                                        # [num_samples x num_times x num_signals]
+        'inp_signals': raw['sign'][idx][..., raw['signal_columns']],            # [num_samples x num_times x num_signals]
         'out_fields': raw['output'][idx][..., None],                            # [num_samples x num_times x num_points x num_fields]
     }
     utils.process_dataset(dataset, problem, normalization)
@@ -135,18 +169,63 @@ def make_dataset(raw, idx):
     mask = real & real[:, :1]        
     mask[:, 0] = False
     dataset['mask'] = tf.convert_to_tensor(mask, tf.float64)
+    # (window, day) pairs with a real survey: the loss and the test error use only these
+    dataset['mask_idx'] = tf.constant(np.argwhere(mask), tf.int32)                  # [num_surveys x 2]
+    dataset['target'] = tf.gather_nd(dataset['out_fields'], dataset['mask_idx'])    # [num_surveys x num_points x num_fields]
+    if subsample:    # a fixed random subset of profile points for each survey (same every epoch, as BFGS needs)
+        rng = np.random.default_rng(SEED)
+        point_idx = np.stack([rng.choice(dataset['num_points'], subsample, replace=False) for _ in range(len(dataset['mask_idx']))])
+        dataset['point_idx'] = tf.constant(point_idx, tf.int32)                           # [num_surveys x subsample]
+        dataset['target'] = tf.gather(dataset['target'], dataset['point_idx'], batch_dims=1)
+
+    # loss weights (all 1 with the default settings)
+    rows = np.argwhere(mask)
+    x = np.asarray(raw['x'])
+    dataset['x_raw'] = x
+    point_weight = np.where(x <= UPPER_X, UPPER_WEIGHT, 1.0)
+    point_weight = point_weight[np.asarray(dataset['point_idx'])] if subsample else np.broadcast_to(point_weight, (len(rows), len(x)))
+    hmax = raw['sign'][idx][:, :, list(raw['sign_names']).index('hmax')]          # daily max H^2 [windows x days]
+    stormy = hmax >= STORM_H ** 2
+    recent = np.zeros_like(stormy)        # a stormy day in the last STORM_DAYS days (same window)
+    for lag in range(STORM_DAYS + 1):
+        recent[:, lag:] |= stormy[:, :stormy.shape[1] - lag]
+    row_weight = np.where(recent[rows[:, 0], rows[:, 1]], STORM_WEIGHT, 1.0)
+    weight = row_weight[:, None] * point_weight
+    dataset['loss_weight'] = tf.constant((weight / weight.mean())[..., None], tf.float64)  # [num_surveys x points x 1], mean 1
+    dataset['row_weight'] = tf.constant(row_weight / row_weight.mean(), tf.float64)
+    dataset['post_storm_share'] = float(np.mean(row_weight > 1)) if STORM_WEIGHT != 1 else float(np.mean(recent[rows[:, 0], rows[:, 1]]))
+    if VOLUME_WEIGHT:
+        region = np.flatnonzero(x <= VOLUME_X)
+        dataset['volume_points'] = tf.constant(np.tile(region, (len(rows), 1)), tf.int32)
+        observed = raw['output'][idx][rows[:, 0], rows[:, 1]][:, region]          # cm
+        dataset['target_volume'] = tf.constant(volume_above_zero(observed, x[region]), tf.float64)
     return dataset
+
+
+def volume_above_zero(profile_cm, x):
+    """Sand above y = 0 (m3/m) over the points x: differentiable (relu), works on numpy and tensors."""
+    dx = float(x[1] - x[0])
+    if isinstance(profile_cm, np.ndarray):
+        return np.sum(np.maximum(profile_cm, 0), axis=-1) / 100 * dx
+    return tf.reduce_sum(tf.nn.relu(profile_cm), axis=-1) / 100 * dx
 
 def load_datasets():
     raw = np.load(DATA_PATH, allow_pickle=True)[()]
-    expected = [s['name'] for s in problem['input_signals']]
-    if list(raw.get('sign_names', [])) != expected:
-        raise ValueError(f"data.npy has the signals {list(raw.get('sign_names', []))} but common.py expects {expected}: run parse.py again")
-    missing = [key for key in REQUIRED_KEYS if key not in raw]
+    missing = [key for key in REQUIRED_KEYS + ("grid_index", "base_stride") if key not in raw]
     if missing:
         raise KeyError(f"{DATA_PATH} has no {missing}: run parse.py again")
+    saved = list(raw['sign_names'])
+    expected = [s['name'] for s in problem['input_signals']]
+    if not set(expected) <= set(saved):
+        raise ValueError(f"data.npy has the signals {saved} but common.py expects {expected}: run parse.py again")
+    raw['signal_columns'] = [saved.index(name) for name in expected]
 
-    indices = [np.flatnonzero(np.asarray(raw["split"]) == k) for k in (0, 1, 2)]
+    indices = []
+    for k, stride in zip((0, 1, 2), (TRAIN_STRIDE, VALID_STRIDE, TEST_STRIDE)):
+        if stride % raw['base_stride']:
+            raise ValueError(f"strides must be multiples of {raw['base_stride']} days (the stride of data.npy), got {stride}")
+        keep = (np.asarray(raw["split"]) == k) & (raw["grid_index"] % (stride // raw['base_stride']) == 0)
+        indices.append(np.flatnonzero(keep))
     if min(len(i) for i in indices) == 0:
         raise ValueError(f"empty split (train {len(indices[0])}, valid {len(indices[1])}, test {len(indices[2])}): check the thresholds and the year blocks in parse.py")
     if n_PCA > min(len(indices[0]), raw["profile0"].shape[1]):
@@ -164,7 +243,7 @@ def load_datasets():
 
     datasets = []
     for name, idx in zip(("train", "valid", "test"), indices):
-        datasets.append(make_dataset(raw, idx))
+        datasets.append(make_dataset(raw, idx, POINTS_SUBSAMPLE if name == "train" else 0))
         print(f"{name:5s}: {len(idx)} windows")
     return tuple(datasets)
 
@@ -193,7 +272,8 @@ class LDNetModel:
             tf.keras.layers.Dense(num_latent_states)
         ])
 
-        input_shape_rec = (None, None, num_latent_states + len(problem['input_signals']) + problem['space']['dimension'])
+        self.rec_signals = len(problem['input_signals']) if REC_SIGNALS else 0
+        input_shape_rec = (None, None, num_latent_states + self.rec_signals + problem['space']['dimension'])
         self.NNrec = tf.keras.Sequential([
             tf.keras.Input(shape=input_shape_rec),
             tf.keras.layers.Dense(rec_width, activation=tf.nn.tanh),
@@ -212,6 +292,8 @@ class LDNetModel:
         return self.NNdyn.variables + self.NNrec.variables
 
     def initial_state(self, dataset):
+        if RESIDUAL:
+            return tf.zeros((dataset['num_samples'], self.num_latent_states), dtype=tf.float64)
         observed = dataset['out_fields'][:, 0, :, :]
         signals_0 = dataset['inp_signals'][:, 0, :]
         state = tf.zeros((dataset['num_samples'], self.num_latent_states), dtype=tf.float64)
@@ -235,7 +317,11 @@ class LDNetModel:
  
         return tf.transpose(state_history.stack(), perm=(1, 0, 2))
  
-    def reconstruct_output(self, dataset, states, signals=None):
+    def reconstruct_output(self, dataset, states, signals=None, _offset=False):
+        if RESIDUAL and not _offset:
+            change = self.reconstruct_output(dataset, states, signals, _offset=True) \
+                - self.reconstruct_output(dataset, tf.zeros_like(states), signals, _offset=True)
+            return dataset['out_fields'][:, 0][:, None] + change
         if signals is None:
             signals = dataset['inp_signals']
         num_times = states.shape[1]
@@ -258,13 +344,54 @@ class LDNetModel:
             )
             outputs.append(self.NNrec(tf.concat([
                 states_expanded,
-                inp_signals_expanded,
+                *([inp_signals_expanded] if self.rec_signals else []),
                 points_batch,
             ], axis=3)))
 
         output = tf.concat(outputs, axis=0)
         return output
     
+    def reconstruct_at(self, dataset, states, idx, point_idx=None, chunk=448):
+        if not RESIDUAL:
+            return self._reconstruct_at(dataset, states, idx, point_idx, chunk)
+        day0 = tf.gather(dataset['out_fields'][:, 0], idx[:, 0])                           # [M x points x fields]
+        if point_idx is not None:
+            day0 = tf.gather(day0, point_idx, batch_dims=1)
+        if self.rec_signals:      # the offset depends on the day's forcing: one more evaluation per row
+            offset = self._reconstruct_at(dataset, tf.zeros_like(states), idx, point_idx, chunk)
+        else:                     # NNrec(0, x) is the same for every row: evaluate it once
+            points = tf.convert_to_tensor(dataset['points_full'][0, 0], tf.float64)
+            zeros = tf.zeros([points.shape[0], self.num_latent_states], tf.float64)
+            offset = self.NNrec(tf.concat([zeros, points], axis=-1)[None, None])[0, 0]    # [points x fields]
+            offset = tf.gather(offset, point_idx) if point_idx is not None else offset[None]
+        return day0 + self._reconstruct_at(dataset, states, idx, point_idx, chunk) - offset
+
+    def _reconstruct_at(self, dataset, states, idx, point_idx=None, chunk=448):
+        """Output only at the (window, day) pairs idx [M x 2]: [M x num_points x num_fields].
+        Skips the days without a survey, which the loss ignores. chunk = rows per call (448 = 4 windows x 112 days, as before).
+        point_idx [M x K]: only these profile points for each row (point subsampling); None = all points."""
+        rows = [tf.gather_nd(states, idx)] + ([tf.gather_nd(dataset['inp_signals'], idx)] if self.rec_signals else [])
+        rows = tf.concat(rows, axis=-1)                                                                       # [M x (states + signals)]
+        points = tf.convert_to_tensor(dataset['points_full'][0, 0], tf.float64)                              # [num_points x dim]
+        if point_idx is not None:
+            points = tf.gather(points, point_idx)                                                            # [M x K x dim]
+        num_rows = idx.shape[0]
+        outputs = []
+        for start in range(0, num_rows, chunk):
+            block = rows[start:start + chunk]
+            n = block.shape[0]
+            block_points = points[start:start + chunk] if point_idx is not None else tf.broadcast_to(points[None], [n, *points.shape])
+            inputs = tf.concat([
+                tf.broadcast_to(block[:, None, :], [n, block_points.shape[1], block.shape[-1]]),
+                block_points,
+            ], axis=-1)
+            outputs.append(self.NNrec(inputs[None])[0])     # NNrec takes [batch x times x points x features]
+        return tf.concat(outputs, axis=0)
+
+    def predict_surveys(self, dataset):
+        """Prediction at the real survey days only, aligned with dataset['target']."""
+        return self.reconstruct_at(dataset, self.evolve_dynamics(dataset), dataset['mask_idx'], dataset.get('point_idx'))
+
     def __call__(self, dataset):
         states = self.evolve_dynamics(dataset)
         return self.reconstruct_output(dataset, states)
@@ -305,18 +432,32 @@ class LDNetModel:
 epsilon = 1e-4     
 
 def get_direction(velocity):
-    return tf.math.divide(velocity, (epsilon + tf.expand_dims(tf.norm(velocity, axis=3), axis=-1)))
+    return tf.math.divide(velocity, (epsilon + tf.expand_dims(tf.norm(velocity, axis=-1), axis=-1)))
  
-def make_loss_fn(
-    model,
-    dataset,
-    target_velocity,
-    target_direction,
-):
+def weights_reg(network):
+    """Mean squared kernel weight, averaged over the layers (as in TestCase_3/4)."""
+    layers = [layer for layer in network.layers if hasattr(layer, 'kernel')]
+    return sum(tf.reduce_mean(tf.square(layer.kernel)) for layer in layers) / len(layers)
+
+def make_loss_fn(model, dataset, regularize=False):
+    """MSE on the real surveys only (days 1 to 111 of each window; the interpolated days are left out).
+    regularize: add the ALPHA_REG weight penalty (training loss only, so validation stays a pure error)."""
+    target = dataset['target']
+    target_direction = get_direction(target)
+    weight = dataset['loss_weight']
+    lo, hi = OUTPUT_RANGES['y']
     def loss_fn():
-        velocity = model(dataset)
-        MSE_velocity = tf.reduce_mean(tf.square(velocity - target_velocity))
-        direction = get_direction(velocity)
-        MSE_direction = tf.reduce_mean(tf.square(direction - target_direction))
-        return MSE_velocity + weight_direction * MSE_direction
+        states = model.evolve_dynamics(dataset)
+        prediction = model.reconstruct_at(dataset, states, dataset['mask_idx'], dataset.get('point_idx'))
+        loss = tf.reduce_mean(weight * tf.square(prediction - target))
+        if VOLUME_WEIGHT:
+            profile = model.reconstruct_at(dataset, states, dataset['mask_idx'], dataset['volume_points'])[..., 0]
+            profile_cm = lo + (profile + 1) / 2 * (hi - lo)
+            volume = volume_above_zero(profile_cm, dataset['x_raw'])
+            loss += VOLUME_WEIGHT * tf.reduce_mean(dataset['row_weight'] * tf.square((volume - dataset['target_volume']) / VOLUME_SCALE))
+        if weight_direction:
+            loss += weight_direction * tf.reduce_mean(tf.square(get_direction(prediction) - target_direction))
+        if regularize and ALPHA_REG:
+            loss += ALPHA_REG * (weights_reg(model.NNdyn) + weights_reg(model.NNrec))
+        return loss
     return loss_fn

@@ -2,13 +2,26 @@ from datetime import datetime
 
 import numpy as np
 import tensorflow as tf
-import scipy.optimize as sopt
+
+try:    # the same line search used by scipy.optimize.minimize(method='BFGS')
+    from scipy.optimize._optimize import _line_search_wolfe12, _LineSearchError
+except ImportError:  # older scipy
+    from scipy.optimize.optimize import _line_search_wolfe12, _LineSearchError
+
+
+class EarlyStop(Exception):
+    pass
+
 
 class OptimizationProblem():
     """
     Class representing an optimization problem.
+
+    The weights with the lowest validation loss (checked every 10 epochs) are kept in memory:
+    call restore_best() before saving. With patience > 0, a phase stops when the validation loss
+    has not improved for `patience` epochs.
     """
-    def __init__(self, variables, loss_train, loss_valid):
+    def __init__(self, variables, loss_train, loss_valid, patience=0):
         """
         Parameters
         ----------
@@ -18,10 +31,13 @@ class OptimizationProblem():
             Callable returning the loss function on the training dataset.
         loss_valid
             Callable returning the loss function on the validation dataset.
+        patience
+            Epochs without improvement of the validation loss before a phase stops (0 = never).
         """
         self.variables = variables if isinstance(variables, (list, tuple)) else [variables]
         self.loss_train = loss_train
         self.loss_valid = loss_valid
+        self.patience = patience
         self.stitcher = VariablesStitcher(self.variables)
 
         self.compile()
@@ -30,6 +46,9 @@ class OptimizationProblem():
         self.iterations_history = list()
         self.loss_train_history = list()
         self.loss_valid_history = list()
+        self.best_loss_valid = np.inf
+        self.best_iteration = 0
+        self.best_params = None
         self.iteration_callback()
 
     def compile(self):
@@ -64,36 +83,85 @@ class OptimizationProblem():
             loss_value = self.loss_train()
         return tape.gradient(loss_value, self.variables, unconnected_gradients = tf.UnconnectedGradients.ZERO)
 
-    def iteration_callback(self):
+    def iteration_callback(self, loss_train=None):
+        """loss_train: training loss at the current weights, if already known (saves one forward pass)."""
         if self.iteration % 10 == 0:
             self.iterations_history.append(self.iteration)
-            self.loss_train_history.append(self.ag_train_loss())
-            self.loss_valid_history.append(self.ag_valid_loss())
+            self.loss_train_history.append(float(self.ag_train_loss() if loss_train is None else loss_train))
+            self.loss_valid_history.append(float(self.ag_valid_loss()))
+            if self.loss_valid_history[-1] < self.best_loss_valid:
+                self.best_loss_valid = self.loss_valid_history[-1]
+                self.best_iteration = self.iteration
+                self.best_params = self.stitcher.stitch(self.variables).numpy()
             timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-            print('[%s] epoch% 5d   -   training loss: %1.3e   -   validation loss %1.3e' %
-                  (timestamp, self.iteration, self.loss_train_history[-1], self.loss_valid_history[-1]))
+            print('[%s] epoch% 5d   -   training loss: %1.3e   -   validation loss %1.3e%s' %
+                  (timestamp, self.iteration, self.loss_train_history[-1], self.loss_valid_history[-1],
+                   '  *' if self.best_iteration == self.iteration else ''))
         self.iteration += 1
+        if self.patience and self.iteration - self.best_iteration > self.patience:
+            raise EarlyStop()
+
+    def restore_best(self):
+        """Puts back the weights with the lowest validation loss."""
+        if self.best_params is not None:
+            self.stitcher.update_variables(self.best_params)
+            print('restored the weights of epoch %d (validation loss %1.3e)' % (self.best_iteration, self.best_loss_valid))
         
     def optimize_keras(self, num_epochs, optimizer):
-        for _ in range(num_epochs):
-            optimizer.apply_gradients(zip(self.ag_train_grad(), self.variables))
-            self.iteration_callback()
+        try:
+            for _ in range(num_epochs):
+                optimizer.apply_gradients(zip(self.ag_train_grad(), self.variables))
+                self.iteration_callback()
+        except EarlyStop:
+            print('early stop: no improvement of the validation loss for %d epochs' % self.patience)
         
     def optimize_BFGS(self, num_epochs):
-        options = {'maxiter': num_epochs, 'gtol': 1e-100}
-        init_params = self.stitcher.stitch(self.variables).numpy()
+        """
+        Same algorithm and line search as scipy.optimize.minimize(method='BFGS', gtol=1e-100), but the
+        inverse Hessian is updated with rank-2 products, O(n^2), instead of scipy's two dense n x n
+        matrix products, O(n^3). With ~4500 weights the scipy update alone took ~5 s per iteration.
+        """
+        cache = {}
+        def fun_grad(x):
+            if cache.get('x') is None or not np.array_equal(cache['x'], x):
+                f, g = self.ag_train_loss_grad_numpy(x)
+                cache.update(x=np.array(x, copy=True), f=f, g=g)
+            return cache['f'], cache['g']
+        f = lambda x: fun_grad(x)[0]
+        fprime = lambda x: fun_grad(x)[1]
 
-        def callback(_):
-            self.iteration_callback()
-            return False
-    
-        sopt.minimize(fun = self.ag_train_loss_grad_numpy,
-                x0 = init_params,
-                method = 'BFGS',
-                jac = True,
-                tol = 1e-100,
-                options = options,
-                callback = callback)
+        xk = self.stitcher.stitch(self.variables).numpy()
+        old_fval, gfk = fun_grad(xk)
+        old_old_fval = old_fval + np.linalg.norm(gfk) / 2
+        H = np.eye(len(xk))
+        try:
+            for _ in range(num_epochs):
+                pk = -H @ gfk
+                try:
+                    alpha_k, _, _, old_fval, old_old_fval, gfkp1 = _line_search_wolfe12(
+                        f, fprime, xk, pk, gfk, old_fval, old_old_fval, amin=1e-100, amax=1e100, c1=1e-4, c2=0.9)
+                except _LineSearchError:
+                    print('BFGS: the line search found no better point, stopping')
+                    break
+                sk = alpha_k * pk
+                xk = xk + sk
+                if gfkp1 is None:
+                    gfkp1 = fprime(xk)
+                yk = gfkp1 - gfk
+                gfk = gfkp1
+
+                self.stitcher.update_variables(xk)   # the line search may have left the weights at a trial point
+                self.iteration_callback(loss_train=old_fval)
+                if not np.isfinite(old_fval) or alpha_k * np.linalg.norm(pk) <= 0:
+                    break
+
+                rhok_inv = yk @ sk
+                rhok = 1000.0 if rhok_inv == 0 else 1.0 / rhok_inv
+                # H <- (I - rho s y^T) H (I - rho y s^T) + rho s s^T, expanded
+                Hy = H @ yk
+                H += (rhok * rhok * (yk @ Hy) + rhok) * np.outer(sk, sk) - rhok * (np.outer(Hy, sk) + np.outer(sk, Hy))
+        except EarlyStop:
+            print('early stop: no improvement of the validation loss for %d epochs' % self.patience)
 
 class VariablesStitcher:
     """
