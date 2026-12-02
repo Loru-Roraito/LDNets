@@ -91,6 +91,22 @@ STAGES = {
         "upper10": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "UPPER_WEIGHT": 10},
         "upper5_long": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "UPPER_WEIGHT": 5, "num_epochs_BFGS": 3000},
     }),
+    10: ("reconstruction that sees the day-0 profile around x (REC_PROFILE), on top of res + sub30", {
+        "prof": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True},
+        "prof_wide": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "REC_PROFILE_SHIFTS": [-6, -2, 0, 2, 6]},
+        "prof_upper5": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5},
+    }),
+    11: ("capacity and data on top of prof_upper5", {
+        "pu5_lat8":     {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "num_latent_states": 8},
+        "pu5_lat12":    {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "num_latent_states": 12},
+        "pu5_rec48":    {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "rec_width": 48},
+        "pu5_stride14": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "TRAIN_STRIDE": 14},
+        "pu5_stride7":  {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "TRAIN_STRIDE": 7},
+    }),
+    12: ("latent time scale on top of prof_upper5 (dt_base in hours; was 24 = 1 day)", {
+        "pu5_tau7d":  {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168},
+        "pu5_tau30d": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 720},
+    }),
 }
 
 SUMMARY_COLUMNS = ["skill", "skill_storm", "rmse", "rmse_d1_28", "rmse_d85_111", "rmse_volume",

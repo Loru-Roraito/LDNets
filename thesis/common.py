@@ -47,6 +47,9 @@ VOLUME_SCALE = 25      # m3/m; typical volume error, so the term is of order 1
 STORM_WEIGHT = 1       # weight of the surveys taken up to STORM_DAYS after a day with max H >= STORM_H, relative to the others
 STORM_DAYS = 7
 STORM_H = 3.84         # m; 99th percentile of H (the "major" storms of events.py)
+REC_PROFILE = False    # True: NNrec also gets the day-0 profile around x (elevation at the REC_PROFILE_SHIFTS neighbours),
+                       # so the change it predicts can follow where the bars, troughs and beach face are in that window
+REC_PROFILE_SHIFTS = [-2, 0, 2]   # in grid points (5 m each): elevation at x - 10 m, x, x + 10 m
 RESIDUAL = False       # True: profile(t) = day-0 survey + NNrec(s(t)) - NNrec(s(0)), with s(0) = 0: the network predicts the
                        # change since day 0, so day 0 is exact and "no change" is the starting point (INNER_STEPS is ignored)
 
@@ -165,6 +168,10 @@ def make_dataset(raw, idx, subsample=0):
     }
     utils.process_dataset(dataset, problem, normalization)
     dataset['sample_indices'] = idx
+    if REC_PROFILE:    # normalized day-0 elevation at x + shift, for each shift (clipped at the profile ends)
+        day0 = np.asarray(dataset['out_fields'])[:, 0, :, 0]                          # [windows x points]
+        where = np.clip(np.arange(day0.shape[1])[:, None] + np.asarray(REC_PROFILE_SHIFTS)[None], 0, day0.shape[1] - 1)
+        dataset['day0_features'] = tf.constant(day0[:, where], tf.float64)             # [windows x points x shifts]
     real = np.asarray(raw['real'])[idx]
     mask = real & real[:, :1]        
     mask[:, 0] = False
@@ -273,7 +280,8 @@ class LDNetModel:
         ])
 
         self.rec_signals = len(problem['input_signals']) if REC_SIGNALS else 0
-        input_shape_rec = (None, None, num_latent_states + self.rec_signals + problem['space']['dimension'])
+        self.rec_profile = len(REC_PROFILE_SHIFTS) if REC_PROFILE else 0
+        input_shape_rec = (None, None, num_latent_states + self.rec_signals + self.rec_profile + problem['space']['dimension'])
         self.NNrec = tf.keras.Sequential([
             tf.keras.Input(shape=input_shape_rec),
             tf.keras.layers.Dense(rec_width, activation=tf.nn.tanh),
@@ -342,9 +350,15 @@ class LDNetModel:
                 tf.expand_dims(signals_batch, axis=2),
                 [stop - start, num_times, dataset['num_points'], len(self.problem['input_signals'])],
             )
+            profile_expanded = []
+            if self.rec_profile:
+                profile_expanded = [tf.broadcast_to(
+                    dataset['day0_features'][start:stop][:, None],
+                    [stop - start, num_times, dataset['num_points'], self.rec_profile])]
             outputs.append(self.NNrec(tf.concat([
                 states_expanded,
                 *([inp_signals_expanded] if self.rec_signals else []),
+                *profile_expanded,
                 points_batch,
             ], axis=3)))
 
@@ -357,7 +371,7 @@ class LDNetModel:
         day0 = tf.gather(dataset['out_fields'][:, 0], idx[:, 0])                           # [M x points x fields]
         if point_idx is not None:
             day0 = tf.gather(day0, point_idx, batch_dims=1)
-        if self.rec_signals:      # the offset depends on the day's forcing: one more evaluation per row
+        if self.rec_signals or self.rec_profile:      # the offset depends on the row: one more evaluation per row
             offset = self._reconstruct_at(dataset, tf.zeros_like(states), idx, point_idx, chunk)
         else:                     # NNrec(0, x) is the same for every row: evaluate it once
             points = tf.convert_to_tensor(dataset['points_full'][0, 0], tf.float64)
@@ -375,6 +389,11 @@ class LDNetModel:
         points = tf.convert_to_tensor(dataset['points_full'][0, 0], tf.float64)                              # [num_points x dim]
         if point_idx is not None:
             points = tf.gather(points, point_idx)                                                            # [M x K x dim]
+        profile = None
+        if self.rec_profile:
+            profile = tf.gather(dataset['day0_features'], idx[:, 0])                                         # [M x num_points x F]
+            if point_idx is not None:
+                profile = tf.gather(profile, point_idx, batch_dims=1)                                       # [M x K x F]
         num_rows = idx.shape[0]
         outputs = []
         for start in range(0, num_rows, chunk):
@@ -383,6 +402,7 @@ class LDNetModel:
             block_points = points[start:start + chunk] if point_idx is not None else tf.broadcast_to(points[None], [n, *points.shape])
             inputs = tf.concat([
                 tf.broadcast_to(block[:, None, :], [n, block_points.shape[1], block.shape[-1]]),
+                *([profile[start:start + chunk]] if profile is not None else []),
                 block_points,
             ], axis=-1)
             outputs.append(self.NNrec(inputs[None])[0])     # NNrec takes [batch x times x points x features]

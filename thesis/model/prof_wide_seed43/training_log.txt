@@ -1,0 +1,134 @@
+Traceback (most recent call last):
+  File "/home/davide/LDNets/thesis/train.py", line 31, in <module>
+    dataset_train, dataset_valid, dataset_tests = common.load_datasets()
+                                                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/davide/LDNets/thesis/common.py", line 220, in load_datasets
+    raw = np.load(DATA_PATH, allow_pickle=True)[()]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/davide/tf_gpu_env/lib/python3.11/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/davide/LDNets/thesis/data/data.npy'
+Traceback (most recent call last):
+  File "/home/davide/LDNets/thesis/train.py", line 31, in <module>
+    dataset_train, dataset_valid, dataset_tests = common.load_datasets()
+                                                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/davide/LDNets/thesis/common.py", line 220, in load_datasets
+    raw = np.load(DATA_PATH, allow_pickle=True)[()]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/davide/tf_gpu_env/lib/python3.11/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/davide/LDNets/thesis/data/data.npy'
+Traceback (most recent call last):
+  File "/home/davide/LDNets/thesis/train.py", line 31, in <module>
+    dataset_train, dataset_valid, dataset_tests = common.load_datasets()
+                                                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/davide/LDNets/thesis/common.py", line 220, in load_datasets
+    raw = np.load(DATA_PATH, allow_pickle=True)[()]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/davide/tf_gpu_env/lib/python3.11/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/davide/LDNets/thesis/data/data.npy'
+Traceback (most recent call last):
+  File "/home/davide/LDNets/thesis/train.py", line 31, in <module>
+    dataset_train, dataset_valid, dataset_tests = common.load_datasets()
+                                                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/davide/LDNets/thesis/common.py", line 220, in load_datasets
+    raw = np.load(DATA_PATH, allow_pickle=True)[()]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/davide/tf_gpu_env/lib/python3.11/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/davide/LDNets/thesis/data/data.npy'
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           576 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,401 (18.76 KB)
+ Trainable params: 2,401 (18.76 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-02 16:45:10] epoch    0   -   training loss: 6.350e-02   -   validation loss 6.915e-02  *
+training (Adam)...
+[2026-12-02 16:45:15] epoch   10   -   training loss: 1.338e-02   -   validation loss 1.249e-02  *
+[2026-12-02 16:45:19] epoch   20   -   training loss: 9.920e-03   -   validation loss 9.073e-03  *
+[2026-12-02 16:45:24] epoch   30   -   training loss: 8.433e-03   -   validation loss 7.695e-03  *
+[2026-12-02 16:45:29] epoch   40   -   training loss: 7.873e-03   -   validation loss 7.318e-03  *
+[2026-12-02 16:45:34] epoch   50   -   training loss: 7.513e-03   -   validation loss 6.968e-03  *
+[2026-12-02 16:45:39] epoch   60   -   training loss: 7.241e-03   -   validation loss 6.836e-03  *
+[2026-12-02 16:45:43] epoch   70   -   training loss: 7.036e-03   -   validation loss 6.635e-03  *
+[2026-12-02 16:45:48] epoch   80   -   training loss: 6.869e-03   -   validation loss 6.510e-03  *
+[2026-12-02 16:45:53] epoch   90   -   training loss: 6.723e-03   -   validation loss 6.368e-03  *
+[2026-12-02 16:45:58] epoch  100   -   training loss: 6.589e-03   -   validation loss 6.242e-03  *
+training (BFGS)...
+[2026-12-02 16:46:06] epoch  110   -   training loss: 5.612e-03   -   validation loss 5.328e-03  *
+[2026-12-02 16:46:13] epoch  120   -   training loss: 5.310e-03   -   validation loss 5.127e-03  *
+[2026-12-02 16:46:21] epoch  130   -   training loss: 5.187e-03   -   validation loss 4.956e-03  *
+[2026-12-02 16:46:28] epoch  140   -   training loss: 5.102e-03   -   validation loss 4.919e-03  *
+[2026-12-02 16:46:36] epoch  150   -   training loss: 5.028e-03   -   validation loss 4.921e-03
+[2026-12-02 16:46:44] epoch  160   -   training loss: 4.974e-03   -   validation loss 4.947e-03
+[2026-12-02 16:46:51] epoch  170   -   training loss: 4.922e-03   -   validation loss 4.933e-03
+[2026-12-02 16:46:59] epoch  180   -   training loss: 4.880e-03   -   validation loss 4.891e-03  *
+[2026-12-02 16:47:06] epoch  190   -   training loss: 4.838e-03   -   validation loss 4.857e-03  *
+[2026-12-02 16:47:14] epoch  200   -   training loss: 4.808e-03   -   validation loss 4.849e-03  *
+[2026-12-02 16:47:35] epoch  210   -   training loss: 4.800e-03   -   validation loss 4.843e-03  *
+[2026-12-02 16:47:45] epoch  220   -   training loss: 4.790e-03   -   validation loss 4.832e-03  *
+[2026-12-02 16:47:53] epoch  230   -   training loss: 4.740e-03   -   validation loss 4.857e-03
+[2026-12-02 16:48:09] epoch  240   -   training loss: 4.718e-03   -   validation loss 4.886e-03
+[2026-12-02 16:48:20] epoch  250   -   training loss: 4.710e-03   -   validation loss 4.870e-03
+[2026-12-02 16:48:33] epoch  260   -   training loss: 4.702e-03   -   validation loss 4.866e-03
+[2026-12-02 16:48:43] epoch  270   -   training loss: 4.694e-03   -   validation loss 4.847e-03
+[2026-12-02 16:48:53] epoch  280   -   training loss: 4.686e-03   -   validation loss 4.853e-03
+[2026-12-02 16:49:08] epoch  290   -   training loss: 4.680e-03   -   validation loss 4.842e-03
+[2026-12-02 16:49:16] epoch  300   -   training loss: 4.676e-03   -   validation loss 4.834e-03
+[2026-12-02 16:49:24] epoch  310   -   training loss: 4.668e-03   -   validation loss 4.857e-03
+[2026-12-02 16:49:38] epoch  320   -   training loss: 4.664e-03   -   validation loss 4.865e-03
+[2026-12-02 16:49:53] epoch  330   -   training loss: 4.661e-03   -   validation loss 4.855e-03
+[2026-12-02 16:50:06] epoch  340   -   training loss: 4.653e-03   -   validation loss 4.843e-03
+[2026-12-02 16:50:24] epoch  350   -   training loss: 4.643e-03   -   validation loss 4.831e-03  *
+[2026-12-02 16:50:39] epoch  360   -   training loss: 4.636e-03   -   validation loss 4.843e-03
+[2026-12-02 16:50:53] epoch  370   -   training loss: 4.630e-03   -   validation loss 4.842e-03
+[2026-12-02 16:51:09] epoch  380   -   training loss: 4.625e-03   -   validation loss 4.823e-03  *
+[2026-12-02 16:51:21] epoch  390   -   training loss: 4.618e-03   -   validation loss 4.837e-03
+[2026-12-02 16:51:36] epoch  400   -   training loss: 4.608e-03   -   validation loss 4.823e-03  *
+[2026-12-02 16:51:53] epoch  410   -   training loss: 4.602e-03   -   validation loss 4.829e-03
+[2026-12-02 16:52:12] epoch  420   -   training loss: 4.594e-03   -   validation loss 4.832e-03
+[2026-12-02 16:52:48] epoch  430   -   training loss: 4.586e-03   -   validation loss 4.830e-03
+BFGS: the line search found no better point, stopping
+restored the weights of epoch 400 (validation loss 4.823e-03)
+Model saved to /home/davide/LDNets/thesis/model/prof_wide_seed43/trained_model
+History saved to /home/davide/LDNets/thesis/model/prof_wide_seed43/training_history.npz
+Run folder: /home/davide/LDNets/thesis/model/prof_wide_seed43
+training time: 8.3 min
+test (real surveys only, profile units): rmse 53.72, mae 39.06, bias -0.3868, skill 0.09639, rmse_persistence 56.52, rmse_d1_28 42.69, rmse_d29_56 52.98, rmse_d57_84 57.93, rmse_d85_111 60.17, rmse_storm 63.41, skill_storm 0.2306, n_storm_windows 41, rmse_pred_tide 56.6, rmse_obs_tide 53.03, n_pred_tide_windows 70, rmse_volume 25.86, rmse_shoreline 16.56, storm_rmse_volume 18.95, storm_skill_volume -0.4975, storm_ratio_volume -0.07464, storm_corr_volume 0.2016, n_storm_impacts 281, n_storms 26, n_windows 159, n_surveys 5463
+appended to /home/davide/LDNets/thesis/model/results.csv

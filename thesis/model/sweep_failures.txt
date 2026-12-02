@@ -1,6 +1,0 @@
-2026-11-30 14:47  base_seed42  exit code 1  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 4000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "SEED": 42}
-2026-11-30 14:47  base_seed43  exit code 1  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 4000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "SEED": 43}
-2026-11-30 14:47  base_seed44  exit code 1  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 4000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "SEED": 44}
-2026-11-30 14:47  base_seed42  exit code 1  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 4000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "SEED": 42}
-2026-11-30 14:48  base_seed43  exit code 1  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 4000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "SEED": 43}
-2026-11-30 14:48  base_seed44  exit code 1  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 4000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "SEED": 44}

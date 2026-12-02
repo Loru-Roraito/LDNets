@@ -1,0 +1,58 @@
+15 runs to do (0 already in results.csv)
+
+================================================================================
+[1/15] stage 11  pu5_lat8_seed42  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 1000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "RESIDUAL": true, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": true, "UPPER_WEIGHT": 5, "num_latent_states": 8, "SEED": 42}
+================================================================================
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 8)              │           264 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,376 (18.56 KB)
+ Trainable params: 2,376 (18.56 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,425 (18.95 KB)
+ Trainable params: 2,425 (18.95 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-02 19:44:02] epoch    0   -   training loss: 9.838e-01   -   validation loss 8.306e-01  *
+training (Adam)...
+[2026-12-02 19:44:08] epoch   10   -   training loss: 5.503e-02   -   validation loss 5.530e-02  *
+[2026-12-02 19:44:13] epoch   20   -   training loss: 1.812e-02   -   validation loss 1.337e-02  *
+[2026-12-02 19:44:19] epoch   30   -   training loss: 1.022e-02   -   validation loss 8.745e-03  *
+[2026-12-02 19:44:24] epoch   40   -   training loss: 8.147e-03   -   validation loss 7.289e-03  *
+[2026-12-02 19:44:30] epoch   50   -   training loss: 7.210e-03   -   validation loss 6.584e-03  *
+[2026-12-02 19:44:36] epoch   60   -   training loss: 6.586e-03   -   validation loss 6.040e-03  *
+[2026-12-02 19:44:41] epoch   70   -   training loss: 6.202e-03   -   validation loss 5.793e-03  *
+[2026-12-02 19:44:47] epoch   80   -   training loss: 5.938e-03   -   validation loss 5.534e-03  *
+[2026-12-02 19:44:52] epoch   90   -   training loss: 5.724e-03   -   validation loss 5.357e-03  *
+[2026-12-02 19:44:58] epoch  100   -   training loss: 5.545e-03   -   validation loss 5.204e-03  *
+training (BFGS)...
+[2026-12-02 19:45:08] epoch  110   -   training loss: 4.311e-03   -   validation loss 4.232e-03  *
+[2026-12-02 19:45:17] epoch  120   -   training loss: 3.730e-03   -   validation loss 3.440e-03  *
+[2026-12-02 19:45:27] epoch  130   -   training loss: 3.616e-03   -   validation loss 3.348e-03  *
+[2026-12-02 19:45:35] epoch  140   -   training loss: 3.485e-03   -   validation loss 3.267e-03  *

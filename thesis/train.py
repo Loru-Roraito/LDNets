@@ -57,7 +57,7 @@ model.save(model_dir)
 settings = {name: getattr(common, name) for name in ("num_latent_states", "n_PCA", "dyn_width", "rec_width", "weight_direction",
                                                      "learning_rate", "num_epochs_Adam", "num_epochs_BFGS", "SEED", "PATIENCE",
                                                      "INNER_STEPS", "INNER_SIZE", "TRAIN_STRIDE", "ALPHA_REG", "REC_SIGNALS", "POINTS_SUBSAMPLE", "RESIDUAL",
-                                                     "UPPER_WEIGHT", "UPPER_X", "VOLUME_WEIGHT", "VOLUME_X", "STORM_WEIGHT", "STORM_H", "STORM_DAYS", "PERCENTILE", "EXPERIMENT", "OVERRIDES")}
+                                                     "UPPER_WEIGHT", "UPPER_X", "VOLUME_WEIGHT", "VOLUME_X", "STORM_WEIGHT", "STORM_H", "STORM_DAYS", "REC_PROFILE", "REC_PROFILE_SHIFTS", "PERCENTILE", "EXPERIMENT", "OVERRIDES")}
 settings["input_signals"] = [s["name"] for s in common.problem["input_signals"]]
 settings["input_parameters"] = [p["name"] for p in common.problem["input_parameters"]]
 (common.RUN_DIR / "settings.json").write_text(json.dumps(settings, indent=2))
