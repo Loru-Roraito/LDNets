@@ -13,6 +13,10 @@ Profile indicators (profiles in cm, x in m):
 
 Impact of a storm: indicators on the last survey before the storm minus those on the first survey after it,
 when both are at most MAX_GAP_DAYS from the storm (with weekly surveys from 2011 many storms have no pair).
+
+Return levels (return_levels): the storm peak wave height expected once every T years, from a generalized Pareto
+fit to the peaks of the storms above the major threshold (peaks over threshold, one peak per storm), with the rate
+of such storms per year of valid wave records; 90% interval by bootstrap of the storms.
 """
 import json
 from pathlib import Path
@@ -51,6 +55,28 @@ def storm_catalogue(wave_path=DATA / 'wave.csv'):
     storms['major'] = storms['peak_H'] >= major
     storms.attrs.update(threshold=float(threshold), major=float(major))
     return storms
+
+
+def return_levels(periods, wave_path=DATA / 'wave.csv', threshold=None, n_boot=500, seed=0):
+    """Peak H (m) with a return period of each of `periods` (years) -> DataFrame: period, H, H_low, H_high (90%)."""
+    from scipy.stats import genpareto
+    storms = storm_catalogue(wave_path)
+    u = storms.attrs['major'] if threshold is None else threshold
+    excess = (storms.loc[storms['peak_H'] > u, 'peak_H'] - u).to_numpy()
+    years = pd.read_csv(wave_path)['H'].notna().sum() * 2.0 / (365.25 * 24)      # valid 2-hourly records
+    periods = np.asarray(periods, dtype=float)
+
+    def levels(sample):
+        xi, _, sigma = genpareto.fit(sample, floc=0)
+        m = len(sample) / years * periods                                         # storms above u in T years
+        return u + (sigma / xi * (m ** xi - 1) if abs(xi) > 1e-6 else sigma * np.log(m))
+
+    rng = np.random.default_rng(seed)
+    boot = np.array([levels(rng.choice(excess, len(excess))) for _ in range(n_boot)])
+    table = pd.DataFrame({'period': periods, 'H': levels(excess),
+                          'H_low': np.percentile(boot, 5, axis=0), 'H_high': np.percentile(boot, 95, axis=0)})
+    table.attrs.update(threshold=float(u), n_storms=int(len(excess)), years=float(years))
+    return table
 
 
 def indicators(profiles, x):
@@ -123,6 +149,12 @@ if __name__ == '__main__':
             values = part[f'd_{name}'].dropna()
             print(f"  {name:9s} {values.median():+7.1f} {unit:5s} (25-75%: {values.quantile(.25):+.1f} to {values.quantile(.75):+.1f}; "
                   f"share negative {np.mean(values < 0):.0%}, n={len(values)})")
+    levels = return_levels([1, 10, 50, 100])
+    print(f"\nreturn levels of the storm peak H (peaks over {levels.attrs['threshold']:.2f} m, {levels.attrs['n_storms']} storms "
+          f"in {levels.attrs['years']:.1f} years of records; 90% interval):")
+    for _, row in levels.iterrows():
+        print(f"  {row['period']:5.0f} years: {row['H']:.2f} m ({row['H_low']:.2f}-{row['H_high']:.2f})")
+    print(f"  largest recorded: {storms['peak_H'].max():.2f} m ({storms.loc[storms['peak_H'].idxmax(), 'start'].date()})\n")
     for name in ('shoreline', 'volume', 'bar'):
         ok = paired[[f'd_{name}', 'energy', 'peak_H']].dropna()
         print(f"correlation of {name} change with storm energy {np.corrcoef(ok['energy'], ok[f'd_{name}'])[0, 1]:+.2f}, "

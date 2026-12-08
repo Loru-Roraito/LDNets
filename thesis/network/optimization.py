@@ -49,6 +49,7 @@ class OptimizationProblem():
         self.best_loss_valid = np.inf
         self.best_iteration = 0
         self.best_params = None
+        self.extra_log = None          # optional function returning text, printed every 100 epochs (train.py: inner fit)
         self.iteration_callback()
 
     def compile(self):
@@ -97,6 +98,8 @@ class OptimizationProblem():
             print('[%s] epoch% 5d   -   training loss: %1.3e   -   validation loss %1.3e%s' %
                   (timestamp, self.iteration, self.loss_train_history[-1], self.loss_valid_history[-1],
                    '  *' if self.best_iteration == self.iteration else ''))
+            if self.extra_log is not None and self.iteration % 100 == 0:
+                print(self.extra_log())
         self.iteration += 1
         if self.patience and self.iteration - self.best_iteration > self.patience:
             raise EarlyStop()

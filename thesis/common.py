@@ -32,6 +32,7 @@ num_epochs_Adam = 100
 num_epochs_BFGS = 4000
 weight_direction = 0
 learning_rate = 1e-4
+KEEP_BEST = True   # False: save the last epoch's weights instead of the best validation epoch
 PATIENCE = 1000    # stop a phase after this many epochs without a better validation loss (0 = never)
 
 # ideas from the LDNet paper test cases (TestCase_2-4); the defaults reproduce the earlier behaviour
@@ -50,6 +51,15 @@ STORM_H = 3.84         # m; 99th percentile of H (the "major" storms of events.p
 REC_PROFILE = False    # True: NNrec also gets the day-0 profile around x (elevation at the REC_PROFILE_SHIFTS neighbours),
                        # so the change it predicts can follow where the bars, troughs and beach face are in that window
 REC_PROFILE_SHIFTS = [-2, 0, 2]   # in grid points (5 m each): elevation at x - 10 m, x, x + 10 m
+INCR_WEIGHT = 0        # >0: add INCR_WEIGHT * MSE of the predicted vs observed change between survey pairs INCR_LAG days apart
+INCR_LAG = [7, 10]     # each survey is paired with the latest survey 7-10 days earlier in the same window (as evaluate.py's incr7);
+                       # a list of ranges, e.g. [[7, 10], [25, 31]], adds one pair per survey for each range (weekly and monthly change)
+META_CONTEXT = False   # True (with RESIDUAL): meta-learn the starting latent state from the surveys of the CONTEXT_DAYS days
+                       # before day 0 (parse.py). INNER_STEPS gradient steps of size INNER_SIZE, from a zero state at day
+                       # -CONTEXT_DAYS, fit the predicted change between each context survey and day 0; the forecast then
+                       # starts from the fitted state at day 0. Uses past data only; day 0 stays exact.
+META_CONTEXT_DAYS = 14 # how many of the context days stored in data.npy (the last ones, right before day 0) a run uses
+META_POINT_STEP = 3    # context fit on every 3rd profile point (34 of 101), to keep the inner loop cheap
 RESIDUAL = False       # True: profile(t) = day-0 survey + NNrec(s(t)) - NNrec(s(0)), with s(0) = 0: the network predicts the
                        # change since day 0, so day 0 is exact and "no change" is the starting point (INNER_STEPS is ignored)
 
@@ -172,6 +182,25 @@ def make_dataset(raw, idx, subsample=0):
         day0 = np.asarray(dataset['out_fields'])[:, 0, :, 0]                          # [windows x points]
         where = np.clip(np.arange(day0.shape[1])[:, None] + np.asarray(REC_PROFILE_SHIFTS)[None], 0, day0.shape[1] - 1)
         dataset['day0_features'] = tf.constant(day0[:, where], tf.float64)             # [windows x points x shifts]
+    if META_CONTEXT:
+        if 'context_output' not in raw:
+            raise KeyError("data.npy has no context: run parse.py again")
+        if META_CONTEXT_DAYS > raw['context_output'].shape[1]:
+            raise ValueError(f"META_CONTEXT_DAYS = {META_CONTEXT_DAYS} but data.npy holds {raw['context_output'].shape[1]} context days: raise CONTEXT_DAYS in parse.py")
+        last = slice(raw['context_output'].shape[1] - META_CONTEXT_DAYS, None)       # the days right before day 0
+        norm = utils.analyze_normalization(problem, normalization)
+        ctx_signals = utils.normalize_forw(raw['context_sign'][idx][:, last][..., raw['signal_columns']], norm['inp_signals_min'], norm['inp_signals_max'], axis=2)
+        ctx_out = utils.normalize_forw(raw['context_output'][idx][:, last][..., None], norm['out_fields_min'], norm['out_fields_max'], axis=3)
+        sub = np.arange(0, dataset['num_points'], META_POINT_STEP)
+        day0 = np.asarray(dataset['out_fields'])[:, 0]                                    # [windows x points x 1]
+        view = {'num_samples': dataset['num_samples'], 'num_points': len(sub),
+                'points_full': np.asarray(dataset['points_full'])[:, :1, sub].repeat(ctx_out.shape[1], axis=1),
+                'ctx_change': tf.constant((ctx_out - day0[:, None])[:, :, sub], tf.float64)}   # observed change, context survey - day 0
+        if REC_PROFILE:
+            view['day0_features'] = tf.gather(dataset['day0_features'], sub, axis=1)
+        dataset['ctx_view'] = view
+        dataset['ctx_signals'] = tf.constant(ctx_signals, tf.float64)
+        dataset['ctx_mask'] = tf.constant(np.asarray(raw['context_real'])[idx][:, last], tf.float64)
     real = np.asarray(raw['real'])[idx]
     mask = real & real[:, :1]        
     mask[:, 0] = False
@@ -201,6 +230,25 @@ def make_dataset(raw, idx, subsample=0):
     dataset['loss_weight'] = tf.constant((weight / weight.mean())[..., None], tf.float64)  # [num_surveys x points x 1], mean 1
     dataset['row_weight'] = tf.constant(row_weight / row_weight.mean(), tf.float64)
     dataset['post_storm_share'] = float(np.mean(row_weight > 1)) if STORM_WEIGHT != 1 else float(np.mean(recent[rows[:, 0], rows[:, 1]]))
+    if INCR_WEIGHT:    # survey pairs about a week apart (day 0 included), sharing one subset of profile points
+        surveys = real & real[:, :1]
+        pairs = []
+        for lo, hi in (INCR_LAG if np.ndim(INCR_LAG) == 2 else [INCR_LAG]):
+            for w in range(surveys.shape[0]):
+                days = np.flatnonzero(surveys[w])
+                for d in days[days >= lo]:
+                    earlier = days[(days >= d - hi) & (days <= d - lo)]
+                    if len(earlier):
+                        pairs.append((w, earlier[-1], d))
+        pairs = np.array(pairs, dtype=np.int32)
+        dataset['incr_a'] = tf.constant(pairs[:, [0, 1]], tf.int32)
+        dataset['incr_b'] = tf.constant(pairs[:, [0, 2]], tf.int32)
+        n_points = subsample or dataset['num_points']
+        rng = np.random.default_rng(SEED + 1)
+        incr_points = np.stack([rng.choice(dataset['num_points'], n_points, replace=False) for _ in range(len(pairs))])
+        dataset['incr_points'] = tf.constant(incr_points, tf.int32)
+        change = tf.gather_nd(dataset['out_fields'], dataset['incr_b']) - tf.gather_nd(dataset['out_fields'], dataset['incr_a'])
+        dataset['incr_target'] = tf.gather(change, dataset['incr_points'], batch_dims=1)   # [pairs x points x fields]
     if VOLUME_WEIGHT:
         region = np.flatnonzero(x <= VOLUME_X)
         dataset['volume_points'] = tf.constant(np.tile(region, (len(rows), 1)), tf.int32)
@@ -299,7 +347,35 @@ class LDNetModel:
     def trainable_variables(self):
         return self.NNdyn.variables + self.NNrec.variables
 
+    def context_states(self, dataset, start):
+        """Run the dynamics through the context days from `start` (the state at day -CONTEXT_DAYS).
+        Returns the states at days -C .. -1 [windows x C x states] and the state at day 0."""
+        dt_ref = self.normalization['time']['time_constant']
+        state, history = start, []
+        for i in range(dataset['ctx_signals'].shape[1]):
+            history.append(state)
+            state = state + self.dt / dt_ref * self.NNdyn(tf.concat([state, dataset['inp_parameters'], dataset['ctx_signals'][:, i, :]], axis=-1))
+        return tf.stack(history, axis=1), state
+
+    def context_error(self, dataset, start):
+        """Per window: mean squared error of the predicted vs observed change between each context survey and day 0."""
+        view = dataset['ctx_view']
+        history, state0 = self.context_states(dataset, start)
+        signals = dataset['ctx_signals']
+        change = self.reconstruct_output(view, history, signals, _offset=True) \
+            - self.reconstruct_output(view, tf.broadcast_to(state0[:, None], history.shape), signals, _offset=True)
+        squared = tf.reduce_mean(tf.square(change - view['ctx_change']), axis=(2, 3)) * dataset['ctx_mask']   # [windows x C]
+        return tf.reduce_sum(squared, axis=1) / tf.maximum(tf.reduce_sum(dataset['ctx_mask'], axis=1), 1.0)
+
     def initial_state(self, dataset):
+        if RESIDUAL and META_CONTEXT:
+            start = tf.zeros((dataset['num_samples'], self.num_latent_states), dtype=tf.float64)
+            for _ in range(INNER_STEPS):
+                with tf.GradientTape() as tape:
+                    tape.watch(start)
+                    total = tf.reduce_sum(self.context_error(dataset, start))
+                start = start - INNER_SIZE * tape.gradient(total, start)
+            return self.context_states(dataset, start)[1]
         if RESIDUAL:
             return tf.zeros((dataset['num_samples'], self.num_latent_states), dtype=tf.float64)
         observed = dataset['out_fields'][:, 0, :, :]
@@ -313,6 +389,34 @@ class LDNetModel:
             state = state - INNER_SIZE * tape.gradient(total, state)
         return state
  
+    def inner_trace(self, dataset, steps=None, size=None):
+        """Diagnostic of the context fit (RESIDUAL + META_CONTEXT), run eagerly outside training. Returns the mean context
+        error (normalized units, windows with at least one context survey) before each of the `steps` inner steps and
+        after the last [steps + 1], and the mean norm of the per-window gradient at the first step.
+        steps, size: default INNER_STEPS, INNER_SIZE."""
+        if not (RESIDUAL and META_CONTEXT):
+            raise ValueError('inner_trace needs RESIDUAL and META_CONTEXT')
+        steps = INNER_STEPS if steps is None else steps
+        size = INNER_SIZE if size is None else size
+        has = tf.reduce_sum(dataset['ctx_mask'], axis=1) > 0
+        start = tf.zeros((dataset['num_samples'], self.num_latent_states), dtype=tf.float64)
+        errors, grad_norm = [], None
+        for k in range(steps + 1):
+            with tf.GradientTape() as tape:
+                tape.watch(start)
+                error = self.context_error(dataset, start)
+                total = tf.reduce_sum(error)
+            errors.append(float(tf.reduce_mean(tf.boolean_mask(error, has))))
+            if k == steps and grad_norm is not None:
+                break
+            grad = tape.gradient(total, start)
+            if grad_norm is None:
+                grad_norm = float(tf.reduce_mean(tf.norm(tf.boolean_mask(grad, has), axis=1)))
+            if k == steps:
+                break
+            start = start - size * grad
+        return np.array(errors), grad_norm
+
     def evolve_dynamics(self, dataset):
         state = self.initial_state(dataset)
         state_history = tf.TensorArray(tf.float64, size=dataset['num_times'])
@@ -328,7 +432,7 @@ class LDNetModel:
     def reconstruct_output(self, dataset, states, signals=None, _offset=False):
         if RESIDUAL and not _offset:
             change = self.reconstruct_output(dataset, states, signals, _offset=True) \
-                - self.reconstruct_output(dataset, tf.zeros_like(states), signals, _offset=True)
+                - self.reconstruct_output(dataset, tf.broadcast_to(states[:, :1], states.shape), signals, _offset=True)
             return dataset['out_fields'][:, 0][:, None] + change
         if signals is None:
             signals = dataset['inp_signals']
@@ -371,8 +475,8 @@ class LDNetModel:
         day0 = tf.gather(dataset['out_fields'][:, 0], idx[:, 0])                           # [M x points x fields]
         if point_idx is not None:
             day0 = tf.gather(day0, point_idx, batch_dims=1)
-        if self.rec_signals or self.rec_profile:      # the offset depends on the row: one more evaluation per row
-            offset = self._reconstruct_at(dataset, tf.zeros_like(states), idx, point_idx, chunk)
+        if self.rec_signals or self.rec_profile or META_CONTEXT:      # the offset depends on the row: one more evaluation per row
+            offset = self._reconstruct_at(dataset, tf.broadcast_to(states[:, :1], states.shape), idx, point_idx, chunk)
         else:                     # NNrec(0, x) is the same for every row: evaluate it once
             points = tf.convert_to_tensor(dataset['points_full'][0, 0], tf.float64)
             zeros = tf.zeros([points.shape[0], self.num_latent_states], tf.float64)
@@ -475,6 +579,10 @@ def make_loss_fn(model, dataset, regularize=False):
             profile_cm = lo + (profile + 1) / 2 * (hi - lo)
             volume = volume_above_zero(profile_cm, dataset['x_raw'])
             loss += VOLUME_WEIGHT * tf.reduce_mean(dataset['row_weight'] * tf.square((volume - dataset['target_volume']) / VOLUME_SCALE))
+        if INCR_WEIGHT:
+            before = model.reconstruct_at(dataset, states, dataset['incr_a'], dataset['incr_points'])
+            after = model.reconstruct_at(dataset, states, dataset['incr_b'], dataset['incr_points'])
+            loss += INCR_WEIGHT * tf.reduce_mean(tf.square(after - before - dataset['incr_target']))
         if weight_direction:
             loss += weight_direction * tf.reduce_mean(tf.square(get_direction(prediction) - target_direction))
         if regularize and ALPHA_REG:

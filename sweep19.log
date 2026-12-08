@@ -1,0 +1,1024 @@
+6 runs to do (0 already in results.csv)
+
+================================================================================
+[1/6] stage 19  rec_w3_d28_seed42  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 1000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "RESIDUAL": true, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": true, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10, "STORM_WEIGHT": 3, "STORM_DAYS": 28, "SEED": 42}
+================================================================================
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-07 10:52:31] epoch    0   -   training loss: 9.560e-01   -   validation loss 1.883e+00  *
+training (Adam)...
+[2026-12-07 10:52:44] epoch   10   -   training loss: 1.150e-01   -   validation loss 1.289e-01  *
+[2026-12-07 10:52:56] epoch   20   -   training loss: 6.492e-02   -   validation loss 6.859e-02  *
+[2026-12-07 10:53:08] epoch   30   -   training loss: 3.844e-02   -   validation loss 4.345e-02  *
+[2026-12-07 10:53:21] epoch   40   -   training loss: 3.307e-02   -   validation loss 3.752e-02  *
+[2026-12-07 10:53:33] epoch   50   -   training loss: 3.123e-02   -   validation loss 3.481e-02  *
+[2026-12-07 10:53:45] epoch   60   -   training loss: 2.971e-02   -   validation loss 3.340e-02  *
+[2026-12-07 10:53:57] epoch   70   -   training loss: 2.868e-02   -   validation loss 3.221e-02  *
+[2026-12-07 10:54:09] epoch   80   -   training loss: 2.795e-02   -   validation loss 3.141e-02  *
+[2026-12-07 10:54:21] epoch   90   -   training loss: 2.743e-02   -   validation loss 3.087e-02  *
+[2026-12-07 10:54:33] epoch  100   -   training loss: 2.701e-02   -   validation loss 3.045e-02  *
+training (BFGS)...
+[2026-12-07 10:54:51] epoch  110   -   training loss: 2.416e-02   -   validation loss 2.806e-02  *
+[2026-12-07 10:55:08] epoch  120   -   training loss: 2.379e-02   -   validation loss 2.755e-02  *
+[2026-12-07 10:55:23] epoch  130   -   training loss: 2.360e-02   -   validation loss 2.736e-02  *
+[2026-12-07 10:55:38] epoch  140   -   training loss: 2.340e-02   -   validation loss 2.722e-02  *
+[2026-12-07 10:55:54] epoch  150   -   training loss: 2.316e-02   -   validation loss 2.705e-02  *
+[2026-12-07 10:56:09] epoch  160   -   training loss: 2.301e-02   -   validation loss 2.720e-02
+[2026-12-07 10:56:24] epoch  170   -   training loss: 2.286e-02   -   validation loss 2.682e-02  *
+[2026-12-07 10:56:40] epoch  180   -   training loss: 2.274e-02   -   validation loss 2.671e-02  *
+[2026-12-07 10:56:55] epoch  190   -   training loss: 2.265e-02   -   validation loss 2.687e-02
+[2026-12-07 10:57:10] epoch  200   -   training loss: 2.253e-02   -   validation loss 2.678e-02
+[2026-12-07 10:57:25] epoch  210   -   training loss: 2.240e-02   -   validation loss 2.670e-02  *
+[2026-12-07 10:57:41] epoch  220   -   training loss: 2.224e-02   -   validation loss 2.664e-02  *
+[2026-12-07 10:57:56] epoch  230   -   training loss: 2.213e-02   -   validation loss 2.651e-02  *
+[2026-12-07 10:58:11] epoch  240   -   training loss: 2.202e-02   -   validation loss 2.635e-02  *
+[2026-12-07 10:58:26] epoch  250   -   training loss: 2.192e-02   -   validation loss 2.636e-02
+[2026-12-07 10:58:41] epoch  260   -   training loss: 2.180e-02   -   validation loss 2.621e-02  *
+[2026-12-07 10:58:56] epoch  270   -   training loss: 2.168e-02   -   validation loss 2.612e-02  *
+[2026-12-07 10:59:11] epoch  280   -   training loss: 2.157e-02   -   validation loss 2.618e-02
+[2026-12-07 10:59:27] epoch  290   -   training loss: 2.148e-02   -   validation loss 2.613e-02
+[2026-12-07 10:59:42] epoch  300   -   training loss: 2.137e-02   -   validation loss 2.615e-02
+[2026-12-07 10:59:57] epoch  310   -   training loss: 2.128e-02   -   validation loss 2.613e-02
+[2026-12-07 11:00:12] epoch  320   -   training loss: 2.119e-02   -   validation loss 2.607e-02  *
+[2026-12-07 11:00:27] epoch  330   -   training loss: 2.109e-02   -   validation loss 2.611e-02
+[2026-12-07 11:00:42] epoch  340   -   training loss: 2.101e-02   -   validation loss 2.609e-02
+[2026-12-07 11:00:58] epoch  350   -   training loss: 2.092e-02   -   validation loss 2.603e-02  *
+[2026-12-07 11:01:13] epoch  360   -   training loss: 2.084e-02   -   validation loss 2.597e-02  *
+[2026-12-07 11:01:28] epoch  370   -   training loss: 2.075e-02   -   validation loss 2.595e-02  *
+[2026-12-07 11:01:43] epoch  380   -   training loss: 2.067e-02   -   validation loss 2.604e-02
+[2026-12-07 11:01:59] epoch  390   -   training loss: 2.060e-02   -   validation loss 2.613e-02
+[2026-12-07 11:02:15] epoch  400   -   training loss: 2.052e-02   -   validation loss 2.618e-02
+[2026-12-07 11:02:30] epoch  410   -   training loss: 2.045e-02   -   validation loss 2.618e-02
+[2026-12-07 11:02:45] epoch  420   -   training loss: 2.037e-02   -   validation loss 2.619e-02
+[2026-12-07 11:03:00] epoch  430   -   training loss: 2.029e-02   -   validation loss 2.637e-02
+[2026-12-07 11:03:16] epoch  440   -   training loss: 2.021e-02   -   validation loss 2.631e-02
+[2026-12-07 11:03:32] epoch  450   -   training loss: 2.012e-02   -   validation loss 2.642e-02
+[2026-12-07 11:03:47] epoch  460   -   training loss: 2.004e-02   -   validation loss 2.645e-02
+[2026-12-07 11:04:02] epoch  470   -   training loss: 1.995e-02   -   validation loss 2.657e-02
+[2026-12-07 11:04:18] epoch  480   -   training loss: 1.988e-02   -   validation loss 2.667e-02
+[2026-12-07 11:04:33] epoch  490   -   training loss: 1.980e-02   -   validation loss 2.676e-02
+[2026-12-07 11:04:48] epoch  500   -   training loss: 1.972e-02   -   validation loss 2.684e-02
+[2026-12-07 11:05:03] epoch  510   -   training loss: 1.964e-02   -   validation loss 2.697e-02
+[2026-12-07 11:05:19] epoch  520   -   training loss: 1.957e-02   -   validation loss 2.709e-02
+[2026-12-07 11:05:34] epoch  530   -   training loss: 1.949e-02   -   validation loss 2.731e-02
+[2026-12-07 11:05:50] epoch  540   -   training loss: 1.942e-02   -   validation loss 2.728e-02
+[2026-12-07 11:06:05] epoch  550   -   training loss: 1.934e-02   -   validation loss 2.735e-02
+[2026-12-07 11:06:21] epoch  560   -   training loss: 1.926e-02   -   validation loss 2.737e-02
+[2026-12-07 11:06:36] epoch  570   -   training loss: 1.918e-02   -   validation loss 2.732e-02
+[2026-12-07 11:06:52] epoch  580   -   training loss: 1.909e-02   -   validation loss 2.762e-02
+[2026-12-07 11:07:07] epoch  590   -   training loss: 1.900e-02   -   validation loss 2.769e-02
+[2026-12-07 11:07:22] epoch  600   -   training loss: 1.892e-02   -   validation loss 2.793e-02
+[2026-12-07 11:07:38] epoch  610   -   training loss: 1.884e-02   -   validation loss 2.820e-02
+[2026-12-07 11:07:54] epoch  620   -   training loss: 1.875e-02   -   validation loss 2.848e-02
+[2026-12-07 11:08:10] epoch  630   -   training loss: 1.866e-02   -   validation loss 2.869e-02
+[2026-12-07 11:08:26] epoch  640   -   training loss: 1.858e-02   -   validation loss 2.882e-02
+[2026-12-07 11:08:41] epoch  650   -   training loss: 1.849e-02   -   validation loss 2.919e-02
+[2026-12-07 11:08:56] epoch  660   -   training loss: 1.840e-02   -   validation loss 2.968e-02
+[2026-12-07 11:09:11] epoch  670   -   training loss: 1.830e-02   -   validation loss 2.976e-02
+[2026-12-07 11:09:26] epoch  680   -   training loss: 1.821e-02   -   validation loss 3.011e-02
+[2026-12-07 11:09:42] epoch  690   -   training loss: 1.812e-02   -   validation loss 3.034e-02
+[2026-12-07 11:09:57] epoch  700   -   training loss: 1.803e-02   -   validation loss 3.070e-02
+[2026-12-07 11:10:12] epoch  710   -   training loss: 1.793e-02   -   validation loss 3.074e-02
+[2026-12-07 11:10:27] epoch  720   -   training loss: 1.784e-02   -   validation loss 3.091e-02
+[2026-12-07 11:10:42] epoch  730   -   training loss: 1.774e-02   -   validation loss 3.087e-02
+[2026-12-07 11:10:57] epoch  740   -   training loss: 1.765e-02   -   validation loss 3.099e-02
+[2026-12-07 11:11:12] epoch  750   -   training loss: 1.756e-02   -   validation loss 3.125e-02
+[2026-12-07 11:11:27] epoch  760   -   training loss: 1.746e-02   -   validation loss 3.121e-02
+[2026-12-07 11:11:42] epoch  770   -   training loss: 1.738e-02   -   validation loss 3.120e-02
+[2026-12-07 11:11:58] epoch  780   -   training loss: 1.727e-02   -   validation loss 3.086e-02
+[2026-12-07 11:12:13] epoch  790   -   training loss: 1.717e-02   -   validation loss 3.051e-02
+[2026-12-07 11:12:29] epoch  800   -   training loss: 1.707e-02   -   validation loss 3.063e-02
+[2026-12-07 11:12:44] epoch  810   -   training loss: 1.697e-02   -   validation loss 3.067e-02
+[2026-12-07 11:13:00] epoch  820   -   training loss: 1.686e-02   -   validation loss 3.110e-02
+[2026-12-07 11:13:15] epoch  830   -   training loss: 1.677e-02   -   validation loss 3.175e-02
+[2026-12-07 11:13:31] epoch  840   -   training loss: 1.667e-02   -   validation loss 3.159e-02
+[2026-12-07 11:13:47] epoch  850   -   training loss: 1.658e-02   -   validation loss 3.109e-02
+[2026-12-07 11:14:04] epoch  860   -   training loss: 1.648e-02   -   validation loss 3.108e-02
+[2026-12-07 11:14:20] epoch  870   -   training loss: 1.639e-02   -   validation loss 3.109e-02
+[2026-12-07 11:14:37] epoch  880   -   training loss: 1.630e-02   -   validation loss 3.119e-02
+[2026-12-07 11:14:53] epoch  890   -   training loss: 1.620e-02   -   validation loss 3.112e-02
+[2026-12-07 11:15:10] epoch  900   -   training loss: 1.612e-02   -   validation loss 3.118e-02
+[2026-12-07 11:15:27] epoch  910   -   training loss: 1.604e-02   -   validation loss 3.153e-02
+[2026-12-07 11:15:44] epoch  920   -   training loss: 1.596e-02   -   validation loss 3.215e-02
+[2026-12-07 11:16:01] epoch  930   -   training loss: 1.588e-02   -   validation loss 3.283e-02
+[2026-12-07 11:16:17] epoch  940   -   training loss: 1.580e-02   -   validation loss 3.297e-02
+[2026-12-07 11:16:33] epoch  950   -   training loss: 1.572e-02   -   validation loss 3.315e-02
+[2026-12-07 11:16:49] epoch  960   -   training loss: 1.564e-02   -   validation loss 3.252e-02
+[2026-12-07 11:17:05] epoch  970   -   training loss: 1.557e-02   -   validation loss 3.246e-02
+[2026-12-07 11:17:20] epoch  980   -   training loss: 1.549e-02   -   validation loss 3.249e-02
+[2026-12-07 11:17:35] epoch  990   -   training loss: 1.541e-02   -   validation loss 3.243e-02
+[2026-12-07 11:17:51] epoch 1000   -   training loss: 1.534e-02   -   validation loss 3.373e-02
+[2026-12-07 11:18:07] epoch 1010   -   training loss: 1.528e-02   -   validation loss 3.458e-02
+[2026-12-07 11:18:23] epoch 1020   -   training loss: 1.521e-02   -   validation loss 3.511e-02
+[2026-12-07 11:18:40] epoch 1030   -   training loss: 1.515e-02   -   validation loss 3.446e-02
+[2026-12-07 11:18:56] epoch 1040   -   training loss: 1.508e-02   -   validation loss 3.517e-02
+[2026-12-07 11:19:12] epoch 1050   -   training loss: 1.502e-02   -   validation loss 3.539e-02
+[2026-12-07 11:19:29] epoch 1060   -   training loss: 1.495e-02   -   validation loss 3.634e-02
+[2026-12-07 11:19:46] epoch 1070   -   training loss: 1.489e-02   -   validation loss 3.651e-02
+[2026-12-07 11:20:02] epoch 1080   -   training loss: 1.484e-02   -   validation loss 3.680e-02
+[2026-12-07 11:20:18] epoch 1090   -   training loss: 1.478e-02   -   validation loss 3.664e-02
+[2026-12-07 11:20:35] epoch 1100   -   training loss: 1.472e-02   -   validation loss 3.733e-02
+restored the weights of epoch 370 (validation loss 2.595e-02)
+Model saved to /home/davide/LDNets/thesis/model/rec_w3_d28_seed42/trained_model
+History saved to /home/davide/LDNets/thesis/model/rec_w3_d28_seed42/training_history.npz
+Run folder: /home/davide/LDNets/thesis/model/rec_w3_d28_seed42
+training time: 28.5 min
+test (real surveys only, profile units): rmse 51.84, mae 35.64, bias 0.4455, skill 0.1588, rmse_persistence 56.52, rmse_d1_28 37.41, rmse_d29_56 50.31, rmse_d57_84 56.6, rmse_d85_111 60.82, rmse_storm 62.46, skill_storm 0.2535, n_storm_windows 41, rmse_pred_tide 56.21, rmse_obs_tide 50.76, n_pred_tide_windows 70, rmse_volume 18.5, rmse_shoreline 15.25, incr7_rmse 34.59, incr7_skill 0.01881, incr7_skill_storm -0.0001192, incr7_corr 0.1618, incr7_corr_storm 0.09503, incr7_corr_volume 0.3646, incr7_ratio_volume 0.2072, n_incr7 5015, n_incr7_storm 500, storm_rmse_volume 11.88, storm_skill_volume 0.4115, storm_ratio_volume 0.7054, storm_corr_volume 0.4823, n_storm_impacts 281, n_storms 26, n_windows 159, n_surveys 5463
+appended to /home/davide/LDNets/thesis/model/results.csv
+done in 28.7 min
+
+================================================================================
+[2/6] stage 19  rec_w3_d28_seed43  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 1000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "RESIDUAL": true, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": true, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10, "STORM_WEIGHT": 3, "STORM_DAYS": 28, "SEED": 43}
+================================================================================
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-07 11:21:11] epoch    0   -   training loss: 1.609e-01   -   validation loss 1.413e-01  *
+training (Adam)...
+[2026-12-07 11:21:24] epoch   10   -   training loss: 4.066e-02   -   validation loss 4.411e-02  *
+[2026-12-07 11:21:37] epoch   20   -   training loss: 3.253e-02   -   validation loss 3.662e-02  *
+[2026-12-07 11:21:49] epoch   30   -   training loss: 2.841e-02   -   validation loss 3.205e-02  *
+[2026-12-07 11:22:01] epoch   40   -   training loss: 2.706e-02   -   validation loss 3.047e-02  *
+[2026-12-07 11:22:13] epoch   50   -   training loss: 2.612e-02   -   validation loss 3.005e-02  *
+[2026-12-07 11:22:25] epoch   60   -   training loss: 2.561e-02   -   validation loss 2.935e-02  *
+[2026-12-07 11:22:37] epoch   70   -   training loss: 2.527e-02   -   validation loss 2.900e-02  *
+[2026-12-07 11:22:50] epoch   80   -   training loss: 2.502e-02   -   validation loss 2.878e-02  *
+[2026-12-07 11:23:02] epoch   90   -   training loss: 2.483e-02   -   validation loss 2.861e-02  *
+[2026-12-07 11:23:15] epoch  100   -   training loss: 2.467e-02   -   validation loss 2.848e-02  *
+training (BFGS)...
+[2026-12-07 11:23:33] epoch  110   -   training loss: 2.388e-02   -   validation loss 2.785e-02  *
+[2026-12-07 11:23:50] epoch  120   -   training loss: 2.361e-02   -   validation loss 2.753e-02  *
+[2026-12-07 11:24:07] epoch  130   -   training loss: 2.339e-02   -   validation loss 2.742e-02  *
+[2026-12-07 11:24:23] epoch  140   -   training loss: 2.311e-02   -   validation loss 2.716e-02  *
+[2026-12-07 11:24:39] epoch  150   -   training loss: 2.289e-02   -   validation loss 2.706e-02  *
+[2026-12-07 11:24:55] epoch  160   -   training loss: 2.262e-02   -   validation loss 2.677e-02  *
+[2026-12-07 11:25:12] epoch  170   -   training loss: 2.244e-02   -   validation loss 2.672e-02  *
+[2026-12-07 11:25:29] epoch  180   -   training loss: 2.227e-02   -   validation loss 2.660e-02  *
+[2026-12-07 11:25:46] epoch  190   -   training loss: 2.206e-02   -   validation loss 2.640e-02  *
+[2026-12-07 11:26:02] epoch  200   -   training loss: 2.190e-02   -   validation loss 2.643e-02
+[2026-12-07 11:26:19] epoch  210   -   training loss: 2.177e-02   -   validation loss 2.645e-02
+[2026-12-07 11:26:35] epoch  220   -   training loss: 2.162e-02   -   validation loss 2.653e-02
+[2026-12-07 11:26:51] epoch  230   -   training loss: 2.150e-02   -   validation loss 2.655e-02
+[2026-12-07 11:27:07] epoch  240   -   training loss: 2.141e-02   -   validation loss 2.672e-02
+[2026-12-07 11:27:23] epoch  250   -   training loss: 2.128e-02   -   validation loss 2.672e-02
+[2026-12-07 11:27:39] epoch  260   -   training loss: 2.118e-02   -   validation loss 2.684e-02
+[2026-12-07 11:27:55] epoch  270   -   training loss: 2.109e-02   -   validation loss 2.676e-02
+[2026-12-07 11:28:11] epoch  280   -   training loss: 2.099e-02   -   validation loss 2.682e-02
+[2026-12-07 11:28:27] epoch  290   -   training loss: 2.092e-02   -   validation loss 2.677e-02
+[2026-12-07 11:28:44] epoch  300   -   training loss: 2.084e-02   -   validation loss 2.661e-02
+[2026-12-07 11:29:01] epoch  310   -   training loss: 2.073e-02   -   validation loss 2.690e-02
+[2026-12-07 11:29:17] epoch  320   -   training loss: 2.063e-02   -   validation loss 2.686e-02
+[2026-12-07 11:29:33] epoch  330   -   training loss: 2.052e-02   -   validation loss 2.679e-02
+[2026-12-07 11:29:50] epoch  340   -   training loss: 2.042e-02   -   validation loss 2.669e-02
+[2026-12-07 11:30:06] epoch  350   -   training loss: 2.032e-02   -   validation loss 2.658e-02
+[2026-12-07 11:30:22] epoch  360   -   training loss: 2.021e-02   -   validation loss 2.669e-02
+[2026-12-07 11:30:38] epoch  370   -   training loss: 2.013e-02   -   validation loss 2.661e-02
+[2026-12-07 11:30:55] epoch  380   -   training loss: 2.004e-02   -   validation loss 2.670e-02
+[2026-12-07 11:31:11] epoch  390   -   training loss: 1.993e-02   -   validation loss 2.681e-02
+[2026-12-07 11:31:27] epoch  400   -   training loss: 1.983e-02   -   validation loss 2.694e-02
+[2026-12-07 11:31:44] epoch  410   -   training loss: 1.973e-02   -   validation loss 2.697e-02
+[2026-12-07 11:32:01] epoch  420   -   training loss: 1.964e-02   -   validation loss 2.709e-02
+[2026-12-07 11:32:17] epoch  430   -   training loss: 1.955e-02   -   validation loss 2.703e-02
+[2026-12-07 11:32:32] epoch  440   -   training loss: 1.945e-02   -   validation loss 2.713e-02
+[2026-12-07 11:32:49] epoch  450   -   training loss: 1.934e-02   -   validation loss 2.718e-02
+[2026-12-07 11:33:05] epoch  460   -   training loss: 1.923e-02   -   validation loss 2.711e-02
+[2026-12-07 11:33:22] epoch  470   -   training loss: 1.912e-02   -   validation loss 2.714e-02
+[2026-12-07 11:33:38] epoch  480   -   training loss: 1.900e-02   -   validation loss 2.708e-02
+[2026-12-07 11:33:55] epoch  490   -   training loss: 1.890e-02   -   validation loss 2.731e-02
+[2026-12-07 11:34:12] epoch  500   -   training loss: 1.880e-02   -   validation loss 2.740e-02
+[2026-12-07 11:34:28] epoch  510   -   training loss: 1.869e-02   -   validation loss 2.755e-02
+[2026-12-07 11:34:45] epoch  520   -   training loss: 1.857e-02   -   validation loss 2.757e-02
+[2026-12-07 11:35:01] epoch  530   -   training loss: 1.845e-02   -   validation loss 2.818e-02
+[2026-12-07 11:35:18] epoch  540   -   training loss: 1.834e-02   -   validation loss 2.850e-02
+[2026-12-07 11:35:34] epoch  550   -   training loss: 1.823e-02   -   validation loss 2.856e-02
+[2026-12-07 11:35:52] epoch  560   -   training loss: 1.813e-02   -   validation loss 2.870e-02
+[2026-12-07 11:36:07] epoch  570   -   training loss: 1.803e-02   -   validation loss 2.875e-02
+[2026-12-07 11:36:24] epoch  580   -   training loss: 1.793e-02   -   validation loss 2.894e-02
+[2026-12-07 11:36:41] epoch  590   -   training loss: 1.782e-02   -   validation loss 2.910e-02
+[2026-12-07 11:36:59] epoch  600   -   training loss: 1.772e-02   -   validation loss 2.913e-02
+[2026-12-07 11:37:15] epoch  610   -   training loss: 1.762e-02   -   validation loss 2.925e-02
+[2026-12-07 11:37:32] epoch  620   -   training loss: 1.751e-02   -   validation loss 2.944e-02
+[2026-12-07 11:37:49] epoch  630   -   training loss: 1.741e-02   -   validation loss 2.955e-02
+[2026-12-07 11:38:05] epoch  640   -   training loss: 1.733e-02   -   validation loss 2.963e-02
+[2026-12-07 11:38:22] epoch  650   -   training loss: 1.724e-02   -   validation loss 2.969e-02
+[2026-12-07 11:38:39] epoch  660   -   training loss: 1.713e-02   -   validation loss 2.971e-02
+[2026-12-07 11:38:56] epoch  670   -   training loss: 1.703e-02   -   validation loss 2.970e-02
+[2026-12-07 11:39:13] epoch  680   -   training loss: 1.693e-02   -   validation loss 3.001e-02
+[2026-12-07 11:39:30] epoch  690   -   training loss: 1.684e-02   -   validation loss 2.998e-02
+[2026-12-07 11:39:47] epoch  700   -   training loss: 1.674e-02   -   validation loss 3.015e-02
+[2026-12-07 11:40:04] epoch  710   -   training loss: 1.665e-02   -   validation loss 3.033e-02
+[2026-12-07 11:40:21] epoch  720   -   training loss: 1.656e-02   -   validation loss 3.041e-02
+[2026-12-07 11:40:37] epoch  730   -   training loss: 1.647e-02   -   validation loss 3.054e-02
+[2026-12-07 11:40:54] epoch  740   -   training loss: 1.640e-02   -   validation loss 3.062e-02
+[2026-12-07 11:41:12] epoch  750   -   training loss: 1.631e-02   -   validation loss 3.082e-02
+[2026-12-07 11:41:29] epoch  760   -   training loss: 1.624e-02   -   validation loss 3.101e-02
+[2026-12-07 11:41:46] epoch  770   -   training loss: 1.616e-02   -   validation loss 3.128e-02
+[2026-12-07 11:42:04] epoch  780   -   training loss: 1.608e-02   -   validation loss 3.161e-02
+[2026-12-07 11:42:21] epoch  790   -   training loss: 1.600e-02   -   validation loss 3.174e-02
+[2026-12-07 11:42:37] epoch  800   -   training loss: 1.592e-02   -   validation loss 3.178e-02
+[2026-12-07 11:42:52] epoch  810   -   training loss: 1.585e-02   -   validation loss 3.192e-02
+[2026-12-07 11:43:09] epoch  820   -   training loss: 1.578e-02   -   validation loss 3.198e-02
+[2026-12-07 11:43:26] epoch  830   -   training loss: 1.571e-02   -   validation loss 3.227e-02
+[2026-12-07 11:43:42] epoch  840   -   training loss: 1.565e-02   -   validation loss 3.240e-02
+[2026-12-07 11:43:58] epoch  850   -   training loss: 1.558e-02   -   validation loss 3.269e-02
+[2026-12-07 11:44:16] epoch  860   -   training loss: 1.551e-02   -   validation loss 3.282e-02
+[2026-12-07 11:44:32] epoch  870   -   training loss: 1.545e-02   -   validation loss 3.267e-02
+[2026-12-07 11:44:49] epoch  880   -   training loss: 1.539e-02   -   validation loss 3.267e-02
+[2026-12-07 11:45:05] epoch  890   -   training loss: 1.533e-02   -   validation loss 3.278e-02
+[2026-12-07 11:45:22] epoch  900   -   training loss: 1.527e-02   -   validation loss 3.276e-02
+[2026-12-07 11:45:38] epoch  910   -   training loss: 1.521e-02   -   validation loss 3.305e-02
+[2026-12-07 11:45:55] epoch  920   -   training loss: 1.515e-02   -   validation loss 3.353e-02
+[2026-12-07 11:46:11] epoch  930   -   training loss: 1.510e-02   -   validation loss 3.377e-02
+[2026-12-07 11:46:28] epoch  940   -   training loss: 1.503e-02   -   validation loss 3.404e-02
+[2026-12-07 11:46:44] epoch  950   -   training loss: 1.497e-02   -   validation loss 3.428e-02
+[2026-12-07 11:47:00] epoch  960   -   training loss: 1.492e-02   -   validation loss 3.474e-02
+[2026-12-07 11:47:16] epoch  970   -   training loss: 1.487e-02   -   validation loss 3.511e-02
+[2026-12-07 11:47:33] epoch  980   -   training loss: 1.481e-02   -   validation loss 3.537e-02
+[2026-12-07 11:47:49] epoch  990   -   training loss: 1.476e-02   -   validation loss 3.540e-02
+[2026-12-07 11:48:05] epoch 1000   -   training loss: 1.470e-02   -   validation loss 3.540e-02
+[2026-12-07 11:48:22] epoch 1010   -   training loss: 1.465e-02   -   validation loss 3.570e-02
+[2026-12-07 11:48:38] epoch 1020   -   training loss: 1.459e-02   -   validation loss 3.599e-02
+[2026-12-07 11:48:54] epoch 1030   -   training loss: 1.454e-02   -   validation loss 3.623e-02
+[2026-12-07 11:49:10] epoch 1040   -   training loss: 1.449e-02   -   validation loss 3.625e-02
+[2026-12-07 11:49:27] epoch 1050   -   training loss: 1.444e-02   -   validation loss 3.619e-02
+[2026-12-07 11:49:45] epoch 1060   -   training loss: 1.438e-02   -   validation loss 3.686e-02
+[2026-12-07 11:50:01] epoch 1070   -   training loss: 1.434e-02   -   validation loss 3.753e-02
+[2026-12-07 11:50:18] epoch 1080   -   training loss: 1.429e-02   -   validation loss 3.843e-02
+[2026-12-07 11:50:34] epoch 1090   -   training loss: 1.423e-02   -   validation loss 3.898e-02
+[2026-12-07 11:50:51] epoch 1100   -   training loss: 1.419e-02   -   validation loss 3.911e-02
+restored the weights of epoch 190 (validation loss 2.640e-02)
+Model saved to /home/davide/LDNets/thesis/model/rec_w3_d28_seed43/trained_model
+History saved to /home/davide/LDNets/thesis/model/rec_w3_d28_seed43/training_history.npz
+Run folder: /home/davide/LDNets/thesis/model/rec_w3_d28_seed43
+training time: 30.1 min
+test (real surveys only, profile units): rmse 52.12, mae 36.9, bias -0.9213, skill 0.1496, rmse_persistence 56.52, rmse_d1_28 38.11, rmse_d29_56 49.9, rmse_d57_84 57.43, rmse_d85_111 60.89, rmse_storm 64.42, skill_storm 0.206, n_storm_windows 41, rmse_pred_tide 58.36, rmse_obs_tide 50.54, n_pred_tide_windows 70, rmse_volume 22.86, rmse_shoreline 17.57, incr7_rmse 34.75, incr7_skill 0.009965, incr7_skill_storm 0.0253, incr7_corr 0.1287, incr7_corr_storm 0.1496, incr7_corr_volume 0.1714, incr7_ratio_volume 0.09854, n_incr7 5015, n_incr7_storm 500, storm_rmse_volume 14.06, storm_skill_volume 0.1765, storm_ratio_volume 0.5002, storm_corr_volume 0.1693, n_storm_impacts 281, n_storms 26, n_windows 159, n_surveys 5463
+appended to /home/davide/LDNets/thesis/model/results.csv
+done in 30.3 min
+
+================================================================================
+[3/6] stage 19  rec_w3_d28_seed44  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 1000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "RESIDUAL": true, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": true, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10, "STORM_WEIGHT": 3, "STORM_DAYS": 28, "SEED": 44}
+================================================================================
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-07 11:51:29] epoch    0   -   training loss: 3.665e-01   -   validation loss 3.724e-01  *
+training (Adam)...
+[2026-12-07 11:51:41] epoch   10   -   training loss: 6.782e-02   -   validation loss 7.252e-02  *
+[2026-12-07 11:51:54] epoch   20   -   training loss: 4.255e-02   -   validation loss 4.668e-02  *
+[2026-12-07 11:52:06] epoch   30   -   training loss: 3.328e-02   -   validation loss 3.724e-02  *
+[2026-12-07 11:52:19] epoch   40   -   training loss: 3.029e-02   -   validation loss 3.347e-02  *
+[2026-12-07 11:52:32] epoch   50   -   training loss: 2.832e-02   -   validation loss 3.178e-02  *
+[2026-12-07 11:52:44] epoch   60   -   training loss: 2.733e-02   -   validation loss 3.095e-02  *
+[2026-12-07 11:52:56] epoch   70   -   training loss: 2.663e-02   -   validation loss 3.033e-02  *
+[2026-12-07 11:53:09] epoch   80   -   training loss: 2.612e-02   -   validation loss 2.983e-02  *
+[2026-12-07 11:53:21] epoch   90   -   training loss: 2.574e-02   -   validation loss 2.947e-02  *
+[2026-12-07 11:53:34] epoch  100   -   training loss: 2.544e-02   -   validation loss 2.920e-02  *
+training (BFGS)...
+[2026-12-07 11:53:54] epoch  110   -   training loss: 2.402e-02   -   validation loss 2.779e-02  *
+[2026-12-07 11:54:10] epoch  120   -   training loss: 2.339e-02   -   validation loss 2.693e-02  *
+[2026-12-07 11:54:27] epoch  130   -   training loss: 2.302e-02   -   validation loss 2.680e-02  *
+[2026-12-07 11:54:43] epoch  140   -   training loss: 2.280e-02   -   validation loss 2.672e-02  *
+[2026-12-07 11:54:59] epoch  150   -   training loss: 2.262e-02   -   validation loss 2.670e-02  *
+[2026-12-07 11:55:16] epoch  160   -   training loss: 2.246e-02   -   validation loss 2.642e-02  *
+[2026-12-07 11:55:33] epoch  170   -   training loss: 2.232e-02   -   validation loss 2.626e-02  *
+[2026-12-07 11:55:50] epoch  180   -   training loss: 2.219e-02   -   validation loss 2.630e-02
+[2026-12-07 11:56:07] epoch  190   -   training loss: 2.206e-02   -   validation loss 2.623e-02  *
+[2026-12-07 11:56:24] epoch  200   -   training loss: 2.194e-02   -   validation loss 2.613e-02  *
+[2026-12-07 11:56:41] epoch  210   -   training loss: 2.183e-02   -   validation loss 2.619e-02
+[2026-12-07 11:56:59] epoch  220   -   training loss: 2.171e-02   -   validation loss 2.630e-02
+[2026-12-07 11:57:16] epoch  230   -   training loss: 2.156e-02   -   validation loss 2.651e-02
+[2026-12-07 11:57:34] epoch  240   -   training loss: 2.143e-02   -   validation loss 2.655e-02
+[2026-12-07 11:57:51] epoch  250   -   training loss: 2.131e-02   -   validation loss 2.664e-02
+[2026-12-07 11:58:08] epoch  260   -   training loss: 2.121e-02   -   validation loss 2.683e-02
+[2026-12-07 11:58:25] epoch  270   -   training loss: 2.111e-02   -   validation loss 2.679e-02
+[2026-12-07 11:58:42] epoch  280   -   training loss: 2.100e-02   -   validation loss 2.663e-02
+[2026-12-07 11:58:59] epoch  290   -   training loss: 2.091e-02   -   validation loss 2.652e-02
+[2026-12-07 11:59:16] epoch  300   -   training loss: 2.081e-02   -   validation loss 2.653e-02
+[2026-12-07 11:59:34] epoch  310   -   training loss: 2.070e-02   -   validation loss 2.661e-02
+[2026-12-07 11:59:51] epoch  320   -   training loss: 2.059e-02   -   validation loss 2.656e-02
+[2026-12-07 12:00:09] epoch  330   -   training loss: 2.049e-02   -   validation loss 2.671e-02
+[2026-12-07 12:00:26] epoch  340   -   training loss: 2.039e-02   -   validation loss 2.685e-02
+[2026-12-07 12:00:43] epoch  350   -   training loss: 2.030e-02   -   validation loss 2.689e-02
+[2026-12-07 12:01:01] epoch  360   -   training loss: 2.020e-02   -   validation loss 2.716e-02
+[2026-12-07 12:01:17] epoch  370   -   training loss: 2.010e-02   -   validation loss 2.713e-02
+[2026-12-07 12:01:33] epoch  380   -   training loss: 2.000e-02   -   validation loss 2.758e-02
+[2026-12-07 12:01:48] epoch  390   -   training loss: 1.988e-02   -   validation loss 2.788e-02
+[2026-12-07 12:02:04] epoch  400   -   training loss: 1.978e-02   -   validation loss 2.816e-02
+[2026-12-07 12:02:20] epoch  410   -   training loss: 1.966e-02   -   validation loss 2.855e-02
+[2026-12-07 12:02:36] epoch  420   -   training loss: 1.956e-02   -   validation loss 2.899e-02
+[2026-12-07 12:02:52] epoch  430   -   training loss: 1.945e-02   -   validation loss 2.891e-02
+[2026-12-07 12:03:08] epoch  440   -   training loss: 1.933e-02   -   validation loss 2.906e-02
+[2026-12-07 12:03:24] epoch  450   -   training loss: 1.921e-02   -   validation loss 2.897e-02
+[2026-12-07 12:03:40] epoch  460   -   training loss: 1.908e-02   -   validation loss 2.909e-02
+[2026-12-07 12:03:56] epoch  470   -   training loss: 1.895e-02   -   validation loss 2.997e-02
+[2026-12-07 12:04:12] epoch  480   -   training loss: 1.883e-02   -   validation loss 3.069e-02
+[2026-12-07 12:04:27] epoch  490   -   training loss: 1.870e-02   -   validation loss 3.103e-02
+[2026-12-07 12:04:42] epoch  500   -   training loss: 1.859e-02   -   validation loss 3.137e-02
+[2026-12-07 12:04:58] epoch  510   -   training loss: 1.848e-02   -   validation loss 3.195e-02
+[2026-12-07 12:05:13] epoch  520   -   training loss: 1.837e-02   -   validation loss 3.208e-02
+[2026-12-07 12:05:29] epoch  530   -   training loss: 1.826e-02   -   validation loss 3.204e-02
+[2026-12-07 12:05:45] epoch  540   -   training loss: 1.816e-02   -   validation loss 3.233e-02
+[2026-12-07 12:06:01] epoch  550   -   training loss: 1.804e-02   -   validation loss 3.312e-02
+[2026-12-07 12:06:17] epoch  560   -   training loss: 1.792e-02   -   validation loss 3.317e-02
+[2026-12-07 12:06:33] epoch  570   -   training loss: 1.781e-02   -   validation loss 3.374e-02
+[2026-12-07 12:06:49] epoch  580   -   training loss: 1.767e-02   -   validation loss 3.465e-02
+[2026-12-07 12:07:04] epoch  590   -   training loss: 1.756e-02   -   validation loss 3.491e-02
+[2026-12-07 12:07:21] epoch  600   -   training loss: 1.745e-02   -   validation loss 3.503e-02
+[2026-12-07 12:07:37] epoch  610   -   training loss: 1.733e-02   -   validation loss 3.525e-02
+[2026-12-07 12:07:53] epoch  620   -   training loss: 1.722e-02   -   validation loss 3.538e-02
+[2026-12-07 12:08:10] epoch  630   -   training loss: 1.711e-02   -   validation loss 3.502e-02
+[2026-12-07 12:08:26] epoch  640   -   training loss: 1.700e-02   -   validation loss 3.522e-02
+[2026-12-07 12:08:42] epoch  650   -   training loss: 1.689e-02   -   validation loss 3.521e-02
+[2026-12-07 12:08:58] epoch  660   -   training loss: 1.679e-02   -   validation loss 3.534e-02
+[2026-12-07 12:09:14] epoch  670   -   training loss: 1.670e-02   -   validation loss 3.523e-02
+[2026-12-07 12:09:30] epoch  680   -   training loss: 1.659e-02   -   validation loss 3.517e-02
+[2026-12-07 12:09:47] epoch  690   -   training loss: 1.650e-02   -   validation loss 3.527e-02
+[2026-12-07 12:10:03] epoch  700   -   training loss: 1.641e-02   -   validation loss 3.525e-02
+[2026-12-07 12:10:19] epoch  710   -   training loss: 1.633e-02   -   validation loss 3.511e-02
+[2026-12-07 12:10:36] epoch  720   -   training loss: 1.624e-02   -   validation loss 3.517e-02
+[2026-12-07 12:10:53] epoch  730   -   training loss: 1.616e-02   -   validation loss 3.530e-02
+[2026-12-07 12:11:09] epoch  740   -   training loss: 1.607e-02   -   validation loss 3.561e-02
+[2026-12-07 12:11:25] epoch  750   -   training loss: 1.597e-02   -   validation loss 3.584e-02
+[2026-12-07 12:11:42] epoch  760   -   training loss: 1.588e-02   -   validation loss 3.602e-02
+[2026-12-07 12:11:59] epoch  770   -   training loss: 1.579e-02   -   validation loss 3.581e-02
+[2026-12-07 12:12:15] epoch  780   -   training loss: 1.570e-02   -   validation loss 3.532e-02
+[2026-12-07 12:12:31] epoch  790   -   training loss: 1.562e-02   -   validation loss 3.505e-02
+[2026-12-07 12:12:48] epoch  800   -   training loss: 1.553e-02   -   validation loss 3.499e-02
+[2026-12-07 12:13:04] epoch  810   -   training loss: 1.545e-02   -   validation loss 3.493e-02
+[2026-12-07 12:13:20] epoch  820   -   training loss: 1.537e-02   -   validation loss 3.450e-02
+[2026-12-07 12:13:35] epoch  830   -   training loss: 1.530e-02   -   validation loss 3.464e-02
+[2026-12-07 12:13:52] epoch  840   -   training loss: 1.522e-02   -   validation loss 3.452e-02
+[2026-12-07 12:14:09] epoch  850   -   training loss: 1.514e-02   -   validation loss 3.491e-02
+[2026-12-07 12:14:25] epoch  860   -   training loss: 1.507e-02   -   validation loss 3.492e-02
+[2026-12-07 12:14:41] epoch  870   -   training loss: 1.499e-02   -   validation loss 3.478e-02
+[2026-12-07 12:14:57] epoch  880   -   training loss: 1.491e-02   -   validation loss 3.463e-02
+[2026-12-07 12:15:13] epoch  890   -   training loss: 1.483e-02   -   validation loss 3.471e-02
+[2026-12-07 12:15:29] epoch  900   -   training loss: 1.475e-02   -   validation loss 3.436e-02
+[2026-12-07 12:15:46] epoch  910   -   training loss: 1.467e-02   -   validation loss 3.426e-02
+[2026-12-07 12:16:03] epoch  920   -   training loss: 1.459e-02   -   validation loss 3.392e-02
+[2026-12-07 12:16:19] epoch  930   -   training loss: 1.451e-02   -   validation loss 3.401e-02
+[2026-12-07 12:16:34] epoch  940   -   training loss: 1.443e-02   -   validation loss 3.396e-02
+[2026-12-07 12:16:49] epoch  950   -   training loss: 1.436e-02   -   validation loss 3.391e-02
+[2026-12-07 12:17:05] epoch  960   -   training loss: 1.429e-02   -   validation loss 3.383e-02
+[2026-12-07 12:17:21] epoch  970   -   training loss: 1.422e-02   -   validation loss 3.380e-02
+[2026-12-07 12:17:38] epoch  980   -   training loss: 1.416e-02   -   validation loss 3.370e-02
+[2026-12-07 12:17:54] epoch  990   -   training loss: 1.409e-02   -   validation loss 3.374e-02
+[2026-12-07 12:18:10] epoch 1000   -   training loss: 1.403e-02   -   validation loss 3.384e-02
+[2026-12-07 12:18:26] epoch 1010   -   training loss: 1.398e-02   -   validation loss 3.383e-02
+[2026-12-07 12:18:41] epoch 1020   -   training loss: 1.392e-02   -   validation loss 3.430e-02
+[2026-12-07 12:18:57] epoch 1030   -   training loss: 1.386e-02   -   validation loss 3.453e-02
+[2026-12-07 12:19:13] epoch 1040   -   training loss: 1.380e-02   -   validation loss 3.478e-02
+[2026-12-07 12:19:29] epoch 1050   -   training loss: 1.375e-02   -   validation loss 3.494e-02
+[2026-12-07 12:19:45] epoch 1060   -   training loss: 1.369e-02   -   validation loss 3.489e-02
+[2026-12-07 12:20:01] epoch 1070   -   training loss: 1.363e-02   -   validation loss 3.494e-02
+[2026-12-07 12:20:17] epoch 1080   -   training loss: 1.357e-02   -   validation loss 3.492e-02
+[2026-12-07 12:20:33] epoch 1090   -   training loss: 1.351e-02   -   validation loss 3.547e-02
+[2026-12-07 12:20:49] epoch 1100   -   training loss: 1.345e-02   -   validation loss 3.577e-02
+restored the weights of epoch 200 (validation loss 2.613e-02)
+Model saved to /home/davide/LDNets/thesis/model/rec_w3_d28_seed44/trained_model
+History saved to /home/davide/LDNets/thesis/model/rec_w3_d28_seed44/training_history.npz
+Run folder: /home/davide/LDNets/thesis/model/rec_w3_d28_seed44
+training time: 29.8 min
+test (real surveys only, profile units): rmse 53.59, mae 38.5, bias -2.647, skill 0.1009, rmse_persistence 56.52, rmse_d1_28 40.07, rmse_d29_56 52.79, rmse_d57_84 58.32, rmse_d85_111 61.39, rmse_storm 63.72, skill_storm 0.2231, n_storm_windows 41, rmse_pred_tide 57.79, rmse_obs_tide 52.56, n_pred_tide_windows 70, rmse_volume 22.61, rmse_shoreline 16.17, incr7_rmse 34.75, incr7_skill 0.009919, incr7_skill_storm 0.02627, incr7_corr 0.1316, incr7_corr_storm 0.1543, incr7_corr_volume 0.3338, incr7_ratio_volume 0.1807, n_incr7 5015, n_incr7_storm 500, storm_rmse_volume 11.82, storm_skill_volume 0.4181, storm_ratio_volume 0.5635, storm_corr_volume 0.4357, n_storm_impacts 281, n_storms 26, n_windows 159, n_surveys 5463
+appended to /home/davide/LDNets/thesis/model/results.csv
+done in 30.0 min
+
+================================================================================
+[4/6] stage 19  rec_w6_d28_seed42  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 1000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "RESIDUAL": true, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": true, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10, "STORM_WEIGHT": 6, "STORM_DAYS": 28, "SEED": 42}
+================================================================================
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-07 12:21:24] epoch    0   -   training loss: 9.487e-01   -   validation loss 2.133e+00  *
+training (Adam)...
+[2026-12-07 12:21:37] epoch   10   -   training loss: 1.171e-01   -   validation loss 1.319e-01  *
+[2026-12-07 12:21:50] epoch   20   -   training loss: 6.561e-02   -   validation loss 6.923e-02  *
+[2026-12-07 12:22:02] epoch   30   -   training loss: 3.836e-02   -   validation loss 4.424e-02  *
+[2026-12-07 12:22:15] epoch   40   -   training loss: 3.332e-02   -   validation loss 3.834e-02  *
+[2026-12-07 12:22:27] epoch   50   -   training loss: 3.153e-02   -   validation loss 3.535e-02  *
+[2026-12-07 12:22:40] epoch   60   -   training loss: 2.999e-02   -   validation loss 3.403e-02  *
+[2026-12-07 12:22:53] epoch   70   -   training loss: 2.895e-02   -   validation loss 3.276e-02  *
+[2026-12-07 12:23:05] epoch   80   -   training loss: 2.822e-02   -   validation loss 3.197e-02  *
+[2026-12-07 12:23:18] epoch   90   -   training loss: 2.771e-02   -   validation loss 3.143e-02  *
+[2026-12-07 12:23:30] epoch  100   -   training loss: 2.729e-02   -   validation loss 3.099e-02  *
+training (BFGS)...
+[2026-12-07 12:23:49] epoch  110   -   training loss: 2.440e-02   -   validation loss 2.860e-02  *
+[2026-12-07 12:24:05] epoch  120   -   training loss: 2.403e-02   -   validation loss 2.804e-02  *
+[2026-12-07 12:24:21] epoch  130   -   training loss: 2.382e-02   -   validation loss 2.777e-02  *
+[2026-12-07 12:24:39] epoch  140   -   training loss: 2.356e-02   -   validation loss 2.767e-02  *
+[2026-12-07 12:24:55] epoch  150   -   training loss: 2.331e-02   -   validation loss 2.741e-02  *
+[2026-12-07 12:25:11] epoch  160   -   training loss: 2.316e-02   -   validation loss 2.745e-02
+[2026-12-07 12:25:28] epoch  170   -   training loss: 2.301e-02   -   validation loss 2.706e-02  *
+[2026-12-07 12:25:44] epoch  180   -   training loss: 2.289e-02   -   validation loss 2.703e-02  *
+[2026-12-07 12:26:00] epoch  190   -   training loss: 2.278e-02   -   validation loss 2.710e-02
+[2026-12-07 12:26:16] epoch  200   -   training loss: 2.266e-02   -   validation loss 2.703e-02  *
+[2026-12-07 12:26:32] epoch  210   -   training loss: 2.251e-02   -   validation loss 2.697e-02  *
+[2026-12-07 12:26:48] epoch  220   -   training loss: 2.237e-02   -   validation loss 2.684e-02  *
+[2026-12-07 12:27:05] epoch  230   -   training loss: 2.223e-02   -   validation loss 2.667e-02  *
+[2026-12-07 12:27:21] epoch  240   -   training loss: 2.213e-02   -   validation loss 2.653e-02  *
+[2026-12-07 12:27:38] epoch  250   -   training loss: 2.201e-02   -   validation loss 2.641e-02  *
+[2026-12-07 12:27:53] epoch  260   -   training loss: 2.190e-02   -   validation loss 2.639e-02  *
+[2026-12-07 12:28:08] epoch  270   -   training loss: 2.179e-02   -   validation loss 2.620e-02  *
+[2026-12-07 12:28:24] epoch  280   -   training loss: 2.170e-02   -   validation loss 2.631e-02
+[2026-12-07 12:28:39] epoch  290   -   training loss: 2.161e-02   -   validation loss 2.633e-02
+[2026-12-07 12:28:55] epoch  300   -   training loss: 2.151e-02   -   validation loss 2.635e-02
+[2026-12-07 12:29:12] epoch  310   -   training loss: 2.140e-02   -   validation loss 2.631e-02
+[2026-12-07 12:29:29] epoch  320   -   training loss: 2.131e-02   -   validation loss 2.629e-02
+[2026-12-07 12:29:45] epoch  330   -   training loss: 2.121e-02   -   validation loss 2.628e-02
+[2026-12-07 12:30:02] epoch  340   -   training loss: 2.115e-02   -   validation loss 2.627e-02
+[2026-12-07 12:30:19] epoch  350   -   training loss: 2.107e-02   -   validation loss 2.616e-02  *
+[2026-12-07 12:30:36] epoch  360   -   training loss: 2.099e-02   -   validation loss 2.614e-02  *
+[2026-12-07 12:30:53] epoch  370   -   training loss: 2.090e-02   -   validation loss 2.628e-02
+[2026-12-07 12:31:10] epoch  380   -   training loss: 2.082e-02   -   validation loss 2.624e-02
+[2026-12-07 12:31:26] epoch  390   -   training loss: 2.074e-02   -   validation loss 2.626e-02
+[2026-12-07 12:31:43] epoch  400   -   training loss: 2.067e-02   -   validation loss 2.620e-02
+[2026-12-07 12:31:59] epoch  410   -   training loss: 2.059e-02   -   validation loss 2.629e-02
+[2026-12-07 12:32:14] epoch  420   -   training loss: 2.052e-02   -   validation loss 2.645e-02
+[2026-12-07 12:32:30] epoch  430   -   training loss: 2.044e-02   -   validation loss 2.648e-02
+[2026-12-07 12:32:46] epoch  440   -   training loss: 2.037e-02   -   validation loss 2.660e-02
+[2026-12-07 12:33:02] epoch  450   -   training loss: 2.029e-02   -   validation loss 2.670e-02
+[2026-12-07 12:33:17] epoch  460   -   training loss: 2.020e-02   -   validation loss 2.677e-02
+[2026-12-07 12:33:33] epoch  470   -   training loss: 2.012e-02   -   validation loss 2.667e-02
+[2026-12-07 12:33:49] epoch  480   -   training loss: 2.002e-02   -   validation loss 2.684e-02
+[2026-12-07 12:34:05] epoch  490   -   training loss: 1.994e-02   -   validation loss 2.688e-02
+[2026-12-07 12:34:21] epoch  500   -   training loss: 1.984e-02   -   validation loss 2.690e-02
+[2026-12-07 12:34:37] epoch  510   -   training loss: 1.974e-02   -   validation loss 2.702e-02
+[2026-12-07 12:34:53] epoch  520   -   training loss: 1.966e-02   -   validation loss 2.715e-02
+[2026-12-07 12:35:09] epoch  530   -   training loss: 1.957e-02   -   validation loss 2.735e-02
+[2026-12-07 12:35:25] epoch  540   -   training loss: 1.948e-02   -   validation loss 2.754e-02
+[2026-12-07 12:35:41] epoch  550   -   training loss: 1.939e-02   -   validation loss 2.754e-02
+[2026-12-07 12:35:57] epoch  560   -   training loss: 1.928e-02   -   validation loss 2.788e-02
+[2026-12-07 12:36:14] epoch  570   -   training loss: 1.918e-02   -   validation loss 2.814e-02
+[2026-12-07 12:36:30] epoch  580   -   training loss: 1.907e-02   -   validation loss 2.826e-02
+[2026-12-07 12:36:46] epoch  590   -   training loss: 1.896e-02   -   validation loss 2.847e-02
+[2026-12-07 12:37:02] epoch  600   -   training loss: 1.887e-02   -   validation loss 2.859e-02
+[2026-12-07 12:37:19] epoch  610   -   training loss: 1.876e-02   -   validation loss 2.867e-02
+[2026-12-07 12:37:36] epoch  620   -   training loss: 1.866e-02   -   validation loss 2.888e-02
+[2026-12-07 12:37:53] epoch  630   -   training loss: 1.857e-02   -   validation loss 2.904e-02
+[2026-12-07 12:38:11] epoch  640   -   training loss: 1.846e-02   -   validation loss 2.927e-02
+[2026-12-07 12:38:28] epoch  650   -   training loss: 1.836e-02   -   validation loss 2.981e-02
+[2026-12-07 12:38:46] epoch  660   -   training loss: 1.825e-02   -   validation loss 3.029e-02
+[2026-12-07 12:39:03] epoch  670   -   training loss: 1.814e-02   -   validation loss 3.079e-02
+[2026-12-07 12:39:20] epoch  680   -   training loss: 1.802e-02   -   validation loss 3.129e-02
+[2026-12-07 12:39:37] epoch  690   -   training loss: 1.792e-02   -   validation loss 3.166e-02
+[2026-12-07 12:39:56] epoch  700   -   training loss: 1.780e-02   -   validation loss 3.175e-02
+[2026-12-07 12:40:11] epoch  710   -   training loss: 1.769e-02   -   validation loss 3.178e-02
+[2026-12-07 12:40:27] epoch  720   -   training loss: 1.759e-02   -   validation loss 3.197e-02
+[2026-12-07 12:40:43] epoch  730   -   training loss: 1.749e-02   -   validation loss 3.210e-02
+[2026-12-07 12:41:00] epoch  740   -   training loss: 1.738e-02   -   validation loss 3.195e-02
+[2026-12-07 12:41:16] epoch  750   -   training loss: 1.729e-02   -   validation loss 3.247e-02
+[2026-12-07 12:41:31] epoch  760   -   training loss: 1.719e-02   -   validation loss 3.269e-02
+[2026-12-07 12:41:47] epoch  770   -   training loss: 1.710e-02   -   validation loss 3.267e-02
+[2026-12-07 12:42:03] epoch  780   -   training loss: 1.700e-02   -   validation loss 3.262e-02
+[2026-12-07 12:42:20] epoch  790   -   training loss: 1.692e-02   -   validation loss 3.294e-02
+[2026-12-07 12:42:37] epoch  800   -   training loss: 1.683e-02   -   validation loss 3.286e-02
+[2026-12-07 12:42:53] epoch  810   -   training loss: 1.675e-02   -   validation loss 3.303e-02
+[2026-12-07 12:43:09] epoch  820   -   training loss: 1.667e-02   -   validation loss 3.312e-02
+[2026-12-07 12:43:25] epoch  830   -   training loss: 1.659e-02   -   validation loss 3.299e-02
+[2026-12-07 12:43:41] epoch  840   -   training loss: 1.651e-02   -   validation loss 3.295e-02
+[2026-12-07 12:43:57] epoch  850   -   training loss: 1.643e-02   -   validation loss 3.304e-02
+[2026-12-07 12:44:14] epoch  860   -   training loss: 1.636e-02   -   validation loss 3.296e-02
+[2026-12-07 12:44:30] epoch  870   -   training loss: 1.628e-02   -   validation loss 3.303e-02
+[2026-12-07 12:44:46] epoch  880   -   training loss: 1.620e-02   -   validation loss 3.312e-02
+[2026-12-07 12:45:02] epoch  890   -   training loss: 1.612e-02   -   validation loss 3.312e-02
+[2026-12-07 12:45:18] epoch  900   -   training loss: 1.605e-02   -   validation loss 3.331e-02
+[2026-12-07 12:45:33] epoch  910   -   training loss: 1.598e-02   -   validation loss 3.325e-02
+[2026-12-07 12:45:50] epoch  920   -   training loss: 1.591e-02   -   validation loss 3.314e-02
+[2026-12-07 12:46:05] epoch  930   -   training loss: 1.584e-02   -   validation loss 3.322e-02
+[2026-12-07 12:46:21] epoch  940   -   training loss: 1.577e-02   -   validation loss 3.335e-02
+[2026-12-07 12:46:37] epoch  950   -   training loss: 1.571e-02   -   validation loss 3.367e-02
+[2026-12-07 12:46:53] epoch  960   -   training loss: 1.564e-02   -   validation loss 3.390e-02
+[2026-12-07 12:47:08] epoch  970   -   training loss: 1.558e-02   -   validation loss 3.399e-02
+[2026-12-07 12:47:23] epoch  980   -   training loss: 1.551e-02   -   validation loss 3.426e-02
+[2026-12-07 12:47:37] epoch  990   -   training loss: 1.544e-02   -   validation loss 3.448e-02
+[2026-12-07 12:47:52] epoch 1000   -   training loss: 1.538e-02   -   validation loss 3.442e-02
+[2026-12-07 12:48:07] epoch 1010   -   training loss: 1.532e-02   -   validation loss 3.451e-02
+[2026-12-07 12:48:22] epoch 1020   -   training loss: 1.526e-02   -   validation loss 3.496e-02
+[2026-12-07 12:48:37] epoch 1030   -   training loss: 1.520e-02   -   validation loss 3.501e-02
+[2026-12-07 12:48:51] epoch 1040   -   training loss: 1.514e-02   -   validation loss 3.501e-02
+[2026-12-07 12:49:06] epoch 1050   -   training loss: 1.509e-02   -   validation loss 3.531e-02
+[2026-12-07 12:49:20] epoch 1060   -   training loss: 1.503e-02   -   validation loss 3.583e-02
+[2026-12-07 12:49:35] epoch 1070   -   training loss: 1.497e-02   -   validation loss 3.613e-02
+[2026-12-07 12:49:49] epoch 1080   -   training loss: 1.491e-02   -   validation loss 3.627e-02
+[2026-12-07 12:50:04] epoch 1090   -   training loss: 1.485e-02   -   validation loss 3.643e-02
+[2026-12-07 12:50:19] epoch 1100   -   training loss: 1.480e-02   -   validation loss 3.659e-02
+restored the weights of epoch 360 (validation loss 2.614e-02)
+Model saved to /home/davide/LDNets/thesis/model/rec_w6_d28_seed42/trained_model
+History saved to /home/davide/LDNets/thesis/model/rec_w6_d28_seed42/training_history.npz
+Run folder: /home/davide/LDNets/thesis/model/rec_w6_d28_seed42
+training time: 29.3 min
+test (real surveys only, profile units): rmse 52.73, mae 36.32, bias -0.8943, skill 0.1295, rmse_persistence 56.52, rmse_d1_28 37.81, rmse_d29_56 51.05, rmse_d57_84 57.6, rmse_d85_111 62.11, rmse_storm 61.41, skill_storm 0.2785, n_storm_windows 41, rmse_pred_tide 55.96, rmse_obs_tide 51.94, n_pred_tide_windows 70, rmse_volume 19.08, rmse_shoreline 15.92, incr7_rmse 34.66, incr7_skill 0.0151, incr7_skill_storm -0.01111, incr7_corr 0.155, incr7_corr_storm 0.07392, incr7_corr_volume 0.3687, incr7_ratio_volume 0.2096, n_incr7 5015, n_incr7_storm 500, storm_rmse_volume 11.91, storm_skill_volume 0.4085, storm_ratio_volume 0.6814, storm_corr_volume 0.4791, n_storm_impacts 281, n_storms 26, n_windows 159, n_surveys 5463
+appended to /home/davide/LDNets/thesis/model/results.csv
+done in 29.5 min
+
+================================================================================
+[5/6] stage 19  rec_w6_d28_seed43  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 1000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "RESIDUAL": true, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": true, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10, "STORM_WEIGHT": 6, "STORM_DAYS": 28, "SEED": 43}
+================================================================================
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-07 12:50:49] epoch    0   -   training loss: 1.617e-01   -   validation loss 1.428e-01  *
+training (Adam)...
+[2026-12-07 12:51:01] epoch   10   -   training loss: 4.081e-02   -   validation loss 4.368e-02  *
+[2026-12-07 12:51:13] epoch   20   -   training loss: 3.273e-02   -   validation loss 3.638e-02  *
+[2026-12-07 12:51:25] epoch   30   -   training loss: 2.869e-02   -   validation loss 3.226e-02  *
+[2026-12-07 12:51:37] epoch   40   -   training loss: 2.732e-02   -   validation loss 3.051e-02  *
+[2026-12-07 12:51:49] epoch   50   -   training loss: 2.635e-02   -   validation loss 3.013e-02  *
+[2026-12-07 12:52:00] epoch   60   -   training loss: 2.583e-02   -   validation loss 2.962e-02  *
+[2026-12-07 12:52:12] epoch   70   -   training loss: 2.549e-02   -   validation loss 2.930e-02  *
+[2026-12-07 12:52:24] epoch   80   -   training loss: 2.524e-02   -   validation loss 2.912e-02  *
+[2026-12-07 12:52:36] epoch   90   -   training loss: 2.505e-02   -   validation loss 2.898e-02  *
+[2026-12-07 12:52:47] epoch  100   -   training loss: 2.489e-02   -   validation loss 2.886e-02  *
+training (BFGS)...
+[2026-12-07 12:53:03] epoch  110   -   training loss: 2.409e-02   -   validation loss 2.833e-02  *
+[2026-12-07 12:53:18] epoch  120   -   training loss: 2.379e-02   -   validation loss 2.802e-02  *
+[2026-12-07 12:53:33] epoch  130   -   training loss: 2.356e-02   -   validation loss 2.780e-02  *
+[2026-12-07 12:53:48] epoch  140   -   training loss: 2.319e-02   -   validation loss 2.737e-02  *
+[2026-12-07 12:54:02] epoch  150   -   training loss: 2.293e-02   -   validation loss 2.721e-02  *
+[2026-12-07 12:54:17] epoch  160   -   training loss: 2.275e-02   -   validation loss 2.713e-02  *
+[2026-12-07 12:54:32] epoch  170   -   training loss: 2.259e-02   -   validation loss 2.710e-02  *
+[2026-12-07 12:54:46] epoch  180   -   training loss: 2.240e-02   -   validation loss 2.684e-02  *
+[2026-12-07 12:55:01] epoch  190   -   training loss: 2.222e-02   -   validation loss 2.672e-02  *
+[2026-12-07 12:55:16] epoch  200   -   training loss: 2.205e-02   -   validation loss 2.641e-02  *
+[2026-12-07 12:55:30] epoch  210   -   training loss: 2.189e-02   -   validation loss 2.633e-02  *
+[2026-12-07 12:55:45] epoch  220   -   training loss: 2.177e-02   -   validation loss 2.643e-02
+[2026-12-07 12:56:00] epoch  230   -   training loss: 2.165e-02   -   validation loss 2.653e-02
+[2026-12-07 12:56:14] epoch  240   -   training loss: 2.153e-02   -   validation loss 2.660e-02
+[2026-12-07 12:56:29] epoch  250   -   training loss: 2.144e-02   -   validation loss 2.652e-02
+[2026-12-07 12:56:43] epoch  260   -   training loss: 2.133e-02   -   validation loss 2.639e-02
+[2026-12-07 12:56:58] epoch  270   -   training loss: 2.122e-02   -   validation loss 2.648e-02
+[2026-12-07 12:57:13] epoch  280   -   training loss: 2.111e-02   -   validation loss 2.658e-02
+[2026-12-07 12:57:27] epoch  290   -   training loss: 2.102e-02   -   validation loss 2.659e-02
+[2026-12-07 12:57:42] epoch  300   -   training loss: 2.089e-02   -   validation loss 2.648e-02
+[2026-12-07 12:57:57] epoch  310   -   training loss: 2.079e-02   -   validation loss 2.672e-02
+[2026-12-07 12:58:12] epoch  320   -   training loss: 2.068e-02   -   validation loss 2.677e-02
+[2026-12-07 12:58:27] epoch  330   -   training loss: 2.057e-02   -   validation loss 2.695e-02
+[2026-12-07 12:58:41] epoch  340   -   training loss: 2.047e-02   -   validation loss 2.695e-02
+[2026-12-07 12:58:56] epoch  350   -   training loss: 2.038e-02   -   validation loss 2.710e-02
+[2026-12-07 12:59:11] epoch  360   -   training loss: 2.028e-02   -   validation loss 2.729e-02
+[2026-12-07 12:59:26] epoch  370   -   training loss: 2.018e-02   -   validation loss 2.731e-02
+[2026-12-07 12:59:42] epoch  380   -   training loss: 2.010e-02   -   validation loss 2.743e-02
+[2026-12-07 12:59:56] epoch  390   -   training loss: 2.001e-02   -   validation loss 2.756e-02
+[2026-12-07 13:00:11] epoch  400   -   training loss: 1.993e-02   -   validation loss 2.747e-02
+[2026-12-07 13:00:26] epoch  410   -   training loss: 1.984e-02   -   validation loss 2.743e-02
+[2026-12-07 13:00:41] epoch  420   -   training loss: 1.977e-02   -   validation loss 2.757e-02
+[2026-12-07 13:00:56] epoch  430   -   training loss: 1.970e-02   -   validation loss 2.773e-02
+[2026-12-07 13:01:10] epoch  440   -   training loss: 1.962e-02   -   validation loss 2.797e-02
+[2026-12-07 13:01:25] epoch  450   -   training loss: 1.953e-02   -   validation loss 2.797e-02
+[2026-12-07 13:01:41] epoch  460   -   training loss: 1.946e-02   -   validation loss 2.800e-02
+[2026-12-07 13:01:56] epoch  470   -   training loss: 1.938e-02   -   validation loss 2.783e-02
+[2026-12-07 13:02:12] epoch  480   -   training loss: 1.929e-02   -   validation loss 2.792e-02
+[2026-12-07 13:02:27] epoch  490   -   training loss: 1.920e-02   -   validation loss 2.800e-02
+[2026-12-07 13:02:42] epoch  500   -   training loss: 1.912e-02   -   validation loss 2.814e-02
+[2026-12-07 13:02:56] epoch  510   -   training loss: 1.904e-02   -   validation loss 2.818e-02
+[2026-12-07 13:03:11] epoch  520   -   training loss: 1.896e-02   -   validation loss 2.823e-02
+[2026-12-07 13:03:26] epoch  530   -   training loss: 1.888e-02   -   validation loss 2.837e-02
+[2026-12-07 13:03:41] epoch  540   -   training loss: 1.878e-02   -   validation loss 2.836e-02
+[2026-12-07 13:03:56] epoch  550   -   training loss: 1.869e-02   -   validation loss 2.835e-02
+[2026-12-07 13:04:12] epoch  560   -   training loss: 1.860e-02   -   validation loss 2.829e-02
+[2026-12-07 13:04:27] epoch  570   -   training loss: 1.851e-02   -   validation loss 2.843e-02
+[2026-12-07 13:04:42] epoch  580   -   training loss: 1.841e-02   -   validation loss 2.869e-02
+[2026-12-07 13:04:57] epoch  590   -   training loss: 1.830e-02   -   validation loss 2.875e-02
+[2026-12-07 13:05:12] epoch  600   -   training loss: 1.819e-02   -   validation loss 2.885e-02
+[2026-12-07 13:05:26] epoch  610   -   training loss: 1.811e-02   -   validation loss 2.911e-02
+[2026-12-07 13:05:41] epoch  620   -   training loss: 1.802e-02   -   validation loss 2.931e-02
+[2026-12-07 13:05:57] epoch  630   -   training loss: 1.793e-02   -   validation loss 2.945e-02
+[2026-12-07 13:06:13] epoch  640   -   training loss: 1.784e-02   -   validation loss 2.961e-02
+[2026-12-07 13:06:29] epoch  650   -   training loss: 1.777e-02   -   validation loss 2.972e-02
+[2026-12-07 13:06:43] epoch  660   -   training loss: 1.769e-02   -   validation loss 2.967e-02
+[2026-12-07 13:07:00] epoch  670   -   training loss: 1.760e-02   -   validation loss 2.979e-02
+[2026-12-07 13:07:16] epoch  680   -   training loss: 1.754e-02   -   validation loss 2.985e-02
+[2026-12-07 13:07:34] epoch  690   -   training loss: 1.747e-02   -   validation loss 3.005e-02
+[2026-12-07 13:07:52] epoch  700   -   training loss: 1.741e-02   -   validation loss 3.019e-02
+[2026-12-07 13:08:09] epoch  710   -   training loss: 1.734e-02   -   validation loss 3.049e-02
+[2026-12-07 13:08:26] epoch  720   -   training loss: 1.726e-02   -   validation loss 3.062e-02
+[2026-12-07 13:08:43] epoch  730   -   training loss: 1.720e-02   -   validation loss 3.058e-02
+[2026-12-07 13:09:02] epoch  740   -   training loss: 1.714e-02   -   validation loss 3.057e-02
+[2026-12-07 13:09:19] epoch  750   -   training loss: 1.708e-02   -   validation loss 3.043e-02
+[2026-12-07 13:09:37] epoch  760   -   training loss: 1.701e-02   -   validation loss 3.056e-02
+[2026-12-07 13:09:56] epoch  770   -   training loss: 1.695e-02   -   validation loss 3.067e-02
+[2026-12-07 13:10:14] epoch  780   -   training loss: 1.689e-02   -   validation loss 3.094e-02
+[2026-12-07 13:10:34] epoch  790   -   training loss: 1.683e-02   -   validation loss 3.100e-02
+[2026-12-07 13:10:54] epoch  800   -   training loss: 1.677e-02   -   validation loss 3.096e-02
+[2026-12-07 13:11:10] epoch  810   -   training loss: 1.671e-02   -   validation loss 3.096e-02
+[2026-12-07 13:11:28] epoch  820   -   training loss: 1.665e-02   -   validation loss 3.106e-02
+[2026-12-07 13:11:47] epoch  830   -   training loss: 1.659e-02   -   validation loss 3.114e-02
+[2026-12-07 13:12:06] epoch  840   -   training loss: 1.653e-02   -   validation loss 3.115e-02
+[2026-12-07 13:12:25] epoch  850   -   training loss: 1.646e-02   -   validation loss 3.139e-02
+[2026-12-07 13:12:44] epoch  860   -   training loss: 1.640e-02   -   validation loss 3.152e-02
+[2026-12-07 13:13:01] epoch  870   -   training loss: 1.634e-02   -   validation loss 3.164e-02
+[2026-12-07 13:13:19] epoch  880   -   training loss: 1.628e-02   -   validation loss 3.165e-02
+[2026-12-07 13:13:37] epoch  890   -   training loss: 1.622e-02   -   validation loss 3.182e-02
+[2026-12-07 13:13:55] epoch  900   -   training loss: 1.616e-02   -   validation loss 3.190e-02
+[2026-12-07 13:14:13] epoch  910   -   training loss: 1.609e-02   -   validation loss 3.210e-02
+[2026-12-07 13:14:31] epoch  920   -   training loss: 1.603e-02   -   validation loss 3.235e-02
+[2026-12-07 13:14:52] epoch  930   -   training loss: 1.596e-02   -   validation loss 3.246e-02
+[2026-12-07 13:15:10] epoch  940   -   training loss: 1.591e-02   -   validation loss 3.249e-02
+[2026-12-07 13:15:28] epoch  950   -   training loss: 1.584e-02   -   validation loss 3.272e-02
+[2026-12-07 13:15:45] epoch  960   -   training loss: 1.577e-02   -   validation loss 3.293e-02
+[2026-12-07 13:16:04] epoch  970   -   training loss: 1.571e-02   -   validation loss 3.316e-02
+[2026-12-07 13:16:22] epoch  980   -   training loss: 1.565e-02   -   validation loss 3.331e-02
+[2026-12-07 13:16:42] epoch  990   -   training loss: 1.559e-02   -   validation loss 3.349e-02
+[2026-12-07 13:16:57] epoch 1000   -   training loss: 1.554e-02   -   validation loss 3.369e-02
+[2026-12-07 13:17:14] epoch 1010   -   training loss: 1.548e-02   -   validation loss 3.389e-02
+[2026-12-07 13:17:31] epoch 1020   -   training loss: 1.542e-02   -   validation loss 3.427e-02
+[2026-12-07 13:17:47] epoch 1030   -   training loss: 1.537e-02   -   validation loss 3.455e-02
+[2026-12-07 13:18:04] epoch 1040   -   training loss: 1.532e-02   -   validation loss 3.457e-02
+[2026-12-07 13:18:19] epoch 1050   -   training loss: 1.526e-02   -   validation loss 3.466e-02
+[2026-12-07 13:18:35] epoch 1060   -   training loss: 1.520e-02   -   validation loss 3.478e-02
+[2026-12-07 13:18:52] epoch 1070   -   training loss: 1.514e-02   -   validation loss 3.490e-02
+[2026-12-07 13:19:08] epoch 1080   -   training loss: 1.507e-02   -   validation loss 3.507e-02
+[2026-12-07 13:19:24] epoch 1090   -   training loss: 1.500e-02   -   validation loss 3.508e-02
+[2026-12-07 13:19:40] epoch 1100   -   training loss: 1.494e-02   -   validation loss 3.508e-02
+restored the weights of epoch 210 (validation loss 2.633e-02)
+Model saved to /home/davide/LDNets/thesis/model/rec_w6_d28_seed43/trained_model
+History saved to /home/davide/LDNets/thesis/model/rec_w6_d28_seed43/training_history.npz
+Run folder: /home/davide/LDNets/thesis/model/rec_w6_d28_seed43
+training time: 29.2 min
+test (real surveys only, profile units): rmse 52.84, mae 37.53, bias -4.321, skill 0.126, rmse_persistence 56.52, rmse_d1_28 38.11, rmse_d29_56 51.04, rmse_d57_84 57.97, rmse_d85_111 61.94, rmse_storm 62.48, skill_storm 0.2532, n_storm_windows 41, rmse_pred_tide 55.9, rmse_obs_tide 52.09, n_pred_tide_windows 70, rmse_volume 21.57, rmse_shoreline 17.65, incr7_rmse 34.64, incr7_skill 0.01611, incr7_skill_storm 0.0194, incr7_corr 0.1417, incr7_corr_storm 0.1282, incr7_corr_volume 0.2429, incr7_ratio_volume 0.1401, n_incr7 5015, n_incr7_storm 500, storm_rmse_volume 14.38, storm_skill_volume 0.138, storm_ratio_volume 0.6178, storm_corr_volume 0.08664, n_storm_impacts 281, n_storms 26, n_windows 159, n_surveys 5463
+appended to /home/davide/LDNets/thesis/model/results.csv
+done in 29.3 min
+
+================================================================================
+[6/6] stage 19  rec_w6_d28_seed44  {"learning_rate": 0.001, "num_epochs_Adam": 100, "num_epochs_BFGS": 1000, "PATIENCE": 1000, "TRAIN_STRIDE": 28, "RESIDUAL": true, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": true, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10, "STORM_WEIGHT": 6, "STORM_DAYS": 28, "SEED": 44}
+================================================================================
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-07 13:20:10] epoch    0   -   training loss: 3.686e-01   -   validation loss 3.721e-01  *
+training (Adam)...
+[2026-12-07 13:20:22] epoch   10   -   training loss: 6.838e-02   -   validation loss 7.571e-02  *
+[2026-12-07 13:20:34] epoch   20   -   training loss: 4.293e-02   -   validation loss 4.792e-02  *
+[2026-12-07 13:20:46] epoch   30   -   training loss: 3.364e-02   -   validation loss 3.783e-02  *
+[2026-12-07 13:20:57] epoch   40   -   training loss: 3.060e-02   -   validation loss 3.402e-02  *
+[2026-12-07 13:21:09] epoch   50   -   training loss: 2.860e-02   -   validation loss 3.229e-02  *
+[2026-12-07 13:21:21] epoch   60   -   training loss: 2.760e-02   -   validation loss 3.149e-02  *
+[2026-12-07 13:21:33] epoch   70   -   training loss: 2.689e-02   -   validation loss 3.087e-02  *
+[2026-12-07 13:21:45] epoch   80   -   training loss: 2.639e-02   -   validation loss 3.036e-02  *
+[2026-12-07 13:21:57] epoch   90   -   training loss: 2.600e-02   -   validation loss 2.999e-02  *
+[2026-12-07 13:22:09] epoch  100   -   training loss: 2.570e-02   -   validation loss 2.972e-02  *
+training (BFGS)...
+[2026-12-07 13:22:28] epoch  110   -   training loss: 2.427e-02   -   validation loss 2.826e-02  *
+[2026-12-07 13:22:42] epoch  120   -   training loss: 2.361e-02   -   validation loss 2.733e-02  *
+[2026-12-07 13:22:57] epoch  130   -   training loss: 2.324e-02   -   validation loss 2.724e-02  *
+[2026-12-07 13:23:11] epoch  140   -   training loss: 2.301e-02   -   validation loss 2.716e-02  *
+[2026-12-07 13:23:26] epoch  150   -   training loss: 2.281e-02   -   validation loss 2.699e-02  *
+[2026-12-07 13:23:41] epoch  160   -   training loss: 2.266e-02   -   validation loss 2.675e-02  *
+[2026-12-07 13:23:55] epoch  170   -   training loss: 2.251e-02   -   validation loss 2.659e-02  *
+[2026-12-07 13:24:10] epoch  180   -   training loss: 2.238e-02   -   validation loss 2.653e-02  *
+[2026-12-07 13:24:24] epoch  190   -   training loss: 2.224e-02   -   validation loss 2.652e-02  *
+[2026-12-07 13:24:39] epoch  200   -   training loss: 2.210e-02   -   validation loss 2.645e-02  *
+[2026-12-07 13:24:53] epoch  210   -   training loss: 2.198e-02   -   validation loss 2.652e-02
+[2026-12-07 13:25:09] epoch  220   -   training loss: 2.185e-02   -   validation loss 2.662e-02
+[2026-12-07 13:25:24] epoch  230   -   training loss: 2.171e-02   -   validation loss 2.684e-02
+[2026-12-07 13:25:39] epoch  240   -   training loss: 2.156e-02   -   validation loss 2.685e-02
+[2026-12-07 13:25:54] epoch  250   -   training loss: 2.144e-02   -   validation loss 2.692e-02
+[2026-12-07 13:26:09] epoch  260   -   training loss: 2.133e-02   -   validation loss 2.698e-02
+[2026-12-07 13:26:24] epoch  270   -   training loss: 2.122e-02   -   validation loss 2.688e-02
+[2026-12-07 13:26:39] epoch  280   -   training loss: 2.113e-02   -   validation loss 2.685e-02
+[2026-12-07 13:26:54] epoch  290   -   training loss: 2.103e-02   -   validation loss 2.691e-02
+[2026-12-07 13:27:10] epoch  300   -   training loss: 2.093e-02   -   validation loss 2.686e-02
+[2026-12-07 13:27:25] epoch  310   -   training loss: 2.083e-02   -   validation loss 2.683e-02
+[2026-12-07 13:27:41] epoch  320   -   training loss: 2.073e-02   -   validation loss 2.681e-02
+[2026-12-07 13:27:57] epoch  330   -   training loss: 2.061e-02   -   validation loss 2.706e-02
+[2026-12-07 13:28:13] epoch  340   -   training loss: 2.051e-02   -   validation loss 2.690e-02
+[2026-12-07 13:28:29] epoch  350   -   training loss: 2.042e-02   -   validation loss 2.698e-02
+[2026-12-07 13:28:45] epoch  360   -   training loss: 2.031e-02   -   validation loss 2.710e-02
+[2026-12-07 13:29:01] epoch  370   -   training loss: 2.018e-02   -   validation loss 2.722e-02
+[2026-12-07 13:29:16] epoch  380   -   training loss: 2.007e-02   -   validation loss 2.734e-02
+[2026-12-07 13:29:32] epoch  390   -   training loss: 1.994e-02   -   validation loss 2.761e-02
+[2026-12-07 13:29:48] epoch  400   -   training loss: 1.983e-02   -   validation loss 2.784e-02
+[2026-12-07 13:30:04] epoch  410   -   training loss: 1.969e-02   -   validation loss 2.805e-02
+[2026-12-07 13:30:19] epoch  420   -   training loss: 1.956e-02   -   validation loss 2.823e-02
+[2026-12-07 13:30:35] epoch  430   -   training loss: 1.942e-02   -   validation loss 2.851e-02
+[2026-12-07 13:30:51] epoch  440   -   training loss: 1.929e-02   -   validation loss 2.854e-02
+[2026-12-07 13:31:07] epoch  450   -   training loss: 1.915e-02   -   validation loss 2.893e-02
+[2026-12-07 13:31:23] epoch  460   -   training loss: 1.901e-02   -   validation loss 2.903e-02
+[2026-12-07 13:31:38] epoch  470   -   training loss: 1.889e-02   -   validation loss 2.940e-02
+[2026-12-07 13:31:54] epoch  480   -   training loss: 1.877e-02   -   validation loss 2.968e-02
+[2026-12-07 13:32:10] epoch  490   -   training loss: 1.863e-02   -   validation loss 2.976e-02
+[2026-12-07 13:32:26] epoch  500   -   training loss: 1.850e-02   -   validation loss 3.015e-02
+[2026-12-07 13:32:42] epoch  510   -   training loss: 1.839e-02   -   validation loss 3.037e-02
+[2026-12-07 13:32:57] epoch  520   -   training loss: 1.826e-02   -   validation loss 3.094e-02
+[2026-12-07 13:33:13] epoch  530   -   training loss: 1.815e-02   -   validation loss 3.129e-02
+[2026-12-07 13:33:29] epoch  540   -   training loss: 1.802e-02   -   validation loss 3.203e-02
+[2026-12-07 13:33:45] epoch  550   -   training loss: 1.791e-02   -   validation loss 3.203e-02
+[2026-12-07 13:34:00] epoch  560   -   training loss: 1.780e-02   -   validation loss 3.203e-02
+[2026-12-07 13:34:16] epoch  570   -   training loss: 1.769e-02   -   validation loss 3.258e-02
+[2026-12-07 13:34:32] epoch  580   -   training loss: 1.757e-02   -   validation loss 3.283e-02
+[2026-12-07 13:34:48] epoch  590   -   training loss: 1.746e-02   -   validation loss 3.351e-02
+[2026-12-07 13:35:03] epoch  600   -   training loss: 1.736e-02   -   validation loss 3.393e-02
+[2026-12-07 13:35:19] epoch  610   -   training loss: 1.725e-02   -   validation loss 3.412e-02
+[2026-12-07 13:35:35] epoch  620   -   training loss: 1.714e-02   -   validation loss 3.419e-02
+[2026-12-07 13:35:51] epoch  630   -   training loss: 1.705e-02   -   validation loss 3.472e-02
+[2026-12-07 13:36:07] epoch  640   -   training loss: 1.694e-02   -   validation loss 3.521e-02
+[2026-12-07 13:36:22] epoch  650   -   training loss: 1.683e-02   -   validation loss 3.521e-02
+[2026-12-07 13:36:38] epoch  660   -   training loss: 1.671e-02   -   validation loss 3.562e-02
+[2026-12-07 13:36:54] epoch  670   -   training loss: 1.660e-02   -   validation loss 3.636e-02
+[2026-12-07 13:37:09] epoch  680   -   training loss: 1.649e-02   -   validation loss 3.638e-02
+[2026-12-07 13:37:25] epoch  690   -   training loss: 1.638e-02   -   validation loss 3.661e-02
+[2026-12-07 13:37:41] epoch  700   -   training loss: 1.627e-02   -   validation loss 3.690e-02
+[2026-12-07 13:37:57] epoch  710   -   training loss: 1.615e-02   -   validation loss 3.711e-02
+[2026-12-07 13:38:12] epoch  720   -   training loss: 1.605e-02   -   validation loss 3.735e-02
+[2026-12-07 13:38:28] epoch  730   -   training loss: 1.595e-02   -   validation loss 3.753e-02
+[2026-12-07 13:38:44] epoch  740   -   training loss: 1.585e-02   -   validation loss 3.784e-02
+[2026-12-07 13:39:00] epoch  750   -   training loss: 1.576e-02   -   validation loss 3.800e-02
+[2026-12-07 13:39:15] epoch  760   -   training loss: 1.566e-02   -   validation loss 3.811e-02
+[2026-12-07 13:39:31] epoch  770   -   training loss: 1.556e-02   -   validation loss 3.811e-02
+[2026-12-07 13:39:47] epoch  780   -   training loss: 1.547e-02   -   validation loss 3.834e-02
+[2026-12-07 13:40:03] epoch  790   -   training loss: 1.537e-02   -   validation loss 3.871e-02
+[2026-12-07 13:40:19] epoch  800   -   training loss: 1.528e-02   -   validation loss 3.811e-02
+[2026-12-07 13:40:34] epoch  810   -   training loss: 1.520e-02   -   validation loss 3.789e-02
+[2026-12-07 13:40:50] epoch  820   -   training loss: 1.511e-02   -   validation loss 3.812e-02
+[2026-12-07 13:41:06] epoch  830   -   training loss: 1.502e-02   -   validation loss 3.842e-02
+[2026-12-07 13:41:22] epoch  840   -   training loss: 1.493e-02   -   validation loss 3.871e-02
+[2026-12-07 13:41:38] epoch  850   -   training loss: 1.484e-02   -   validation loss 3.841e-02
+[2026-12-07 13:41:54] epoch  860   -   training loss: 1.476e-02   -   validation loss 3.831e-02
+[2026-12-07 13:42:10] epoch  870   -   training loss: 1.468e-02   -   validation loss 3.830e-02
+[2026-12-07 13:42:26] epoch  880   -   training loss: 1.460e-02   -   validation loss 3.891e-02
+[2026-12-07 13:42:42] epoch  890   -   training loss: 1.453e-02   -   validation loss 3.865e-02
+[2026-12-07 13:42:59] epoch  900   -   training loss: 1.446e-02   -   validation loss 3.825e-02
+[2026-12-07 13:43:14] epoch  910   -   training loss: 1.440e-02   -   validation loss 3.862e-02
+[2026-12-07 13:43:31] epoch  920   -   training loss: 1.433e-02   -   validation loss 3.839e-02
+[2026-12-07 13:43:47] epoch  930   -   training loss: 1.427e-02   -   validation loss 3.851e-02
+[2026-12-07 13:44:02] epoch  940   -   training loss: 1.420e-02   -   validation loss 3.855e-02
+[2026-12-07 13:44:19] epoch  950   -   training loss: 1.413e-02   -   validation loss 3.855e-02
+[2026-12-07 13:44:34] epoch  960   -   training loss: 1.407e-02   -   validation loss 3.847e-02
+[2026-12-07 13:44:50] epoch  970   -   training loss: 1.401e-02   -   validation loss 3.871e-02
+[2026-12-07 13:45:06] epoch  980   -   training loss: 1.396e-02   -   validation loss 3.853e-02
+[2026-12-07 13:45:23] epoch  990   -   training loss: 1.390e-02   -   validation loss 3.836e-02
+[2026-12-07 13:45:39] epoch 1000   -   training loss: 1.384e-02   -   validation loss 3.840e-02
+[2026-12-07 13:45:54] epoch 1010   -   training loss: 1.378e-02   -   validation loss 3.843e-02
+[2026-12-07 13:46:10] epoch 1020   -   training loss: 1.373e-02   -   validation loss 3.826e-02
+[2026-12-07 13:46:26] epoch 1030   -   training loss: 1.367e-02   -   validation loss 3.840e-02
+[2026-12-07 13:46:42] epoch 1040   -   training loss: 1.362e-02   -   validation loss 3.882e-02
+[2026-12-07 13:46:58] epoch 1050   -   training loss: 1.356e-02   -   validation loss 3.894e-02
+[2026-12-07 13:47:14] epoch 1060   -   training loss: 1.351e-02   -   validation loss 3.871e-02
+[2026-12-07 13:47:29] epoch 1070   -   training loss: 1.346e-02   -   validation loss 3.904e-02
+[2026-12-07 13:47:45] epoch 1080   -   training loss: 1.341e-02   -   validation loss 3.931e-02
+[2026-12-07 13:48:01] epoch 1090   -   training loss: 1.336e-02   -   validation loss 3.943e-02
+[2026-12-07 13:48:17] epoch 1100   -   training loss: 1.331e-02   -   validation loss 3.969e-02
+restored the weights of epoch 200 (validation loss 2.645e-02)
+Model saved to /home/davide/LDNets/thesis/model/rec_w6_d28_seed44/trained_model
+History saved to /home/davide/LDNets/thesis/model/rec_w6_d28_seed44/training_history.npz
+Run folder: /home/davide/LDNets/thesis/model/rec_w6_d28_seed44
+training time: 28.5 min
+test (real surveys only, profile units): rmse 54.11, mae 39.17, bias -3.497, skill 0.08333, rmse_persistence 56.52, rmse_d1_28 40.32, rmse_d29_56 53.35, rmse_d57_84 58.96, rmse_d85_111 61.97, rmse_storm 63.27, skill_storm 0.2339, n_storm_windows 41, rmse_pred_tide 57.23, rmse_obs_tide 53.35, n_pred_tide_windows 70, rmse_volume 23.13, rmse_shoreline 17.23, incr7_rmse 34.84, incr7_skill 0.004926, incr7_skill_storm 0.02433, incr7_corr 0.1255, incr7_corr_storm 0.1465, incr7_corr_volume 0.315, incr7_ratio_volume 0.1798, n_incr7 5015, n_incr7_storm 500, storm_rmse_volume 11.91, storm_skill_volume 0.4088, storm_ratio_volume 0.585, storm_corr_volume 0.4231, n_storm_impacts 281, n_storms 26, n_windows 159, n_surveys 5463
+appended to /home/davide/LDNets/thesis/model/results.csv
+done in 28.6 min
+
+mean ± standard deviation over the seeds; skill > 0 = better than keeping the day-0 profile
+experiment                seeds  skill            skill_storm       rmse          rmse_d1_28    rmse_d85_111  rmse_volume  storm_skill_volume  storm_ratio_volume  storm_corr_volume  best_epoch    minutes        incr7_skill      incr7_skill_storm  incr7_corr      incr7_corr_volume
+base                      3      -0.61 ±0.037     -0.097 ±0.023     71.7 ±0.83    68.9 ±0.79    73.9 ±0.9     30.6 ±1.7    -11 ±4.6            0.144 ±0.82         -0.0256 ±0.046     213 ±23       27.7 ±1.3      -                -                  -               -                
+init_10x0.1               3      -0.604 ±0.037    -0.134 ±0.043     71.6 ±0.82    69.1 ±1.4     73.6 ±0.61    34.1 ±4.9    -8.92 ±4            -0.443 ±0.85        0.0159 ±0.012      213 ±21       48.9 ±30       -                -                  -               -                
+init_pca_only             3      -0.606 ±0.038    -0.124 ±0.038     71.6 ±0.85    68.9 ±0.98    73.9 ±0.86    30.2 ±2.5    -14.3 ±7.2          0.727 ±0.23         0.00901 ±0.026     203 ±21       30.7 ±2.5      -                -                  -               -                
+init_steps_only           3      -0.756 ±0.096    -0.177 ±0.055     74.9 ±2       73.6 ±1.8     76.5 ±2.7     39.3 ±3.5    -23.4 ±17           0.308 ±0.93         -0.0408 ±0.062     300 ±1.2e+02  32.9 ±3.2      -                -                  -               -                
+sig_mean                  3      -0.592 ±0.029    -0.0393 ±0.02     71.3 ±0.65    68.5 ±0.72    73.6 ±0.55    27.3 ±6      -7.41 ±6.9          0.304 ±0.55         -0.0455 ±0.067     210 ±26       24.5 ±0.36     -                -                  -               -                
+sig_max                   3      -11 ±18          -7.91 ±14         155 ±1.5e+02  151 ±1.4e+02  158 ±1.5e+02  142 ±2e+02   -14.8 ±19           0.894 ±1.4          -0.00375 ±0.0061   190 ±79       17.2 ±13       -                -                  -               -                
+sig_mean_max              3      -0.577 ±0.019    -0.117 ±0.039     71 ±0.43      68.5 ±0.49    73 ±0.41      30.5 ±4.1    -5.18 ±4.8          0.199 ±0.96         -0.0429 ±0.051     197 ±21       24.6 ±0.89     -                -                  -               -                
+sig_no_tide               3      -0.591 ±0.022    -0.0873 ±0.029    71.3 ±0.49    68.5 ±0.36    73.5 ±0.57    28 ±2.1      -14.4 ±12           0.509 ±0.94         0.0709 ±0.12       220 ±36       21.1 ±0.78     -                -                  -               -                
+lat3                      3      -0.619 ±0.0091   -0.1 ±0.022       71.9 ±0.2     69.1 ±0.43    74.1 ±0.19    30.7 ±0.65   -12.3 ±6            -0.837 ±0.76        -0.156 ±0.086      183 ±15       23.4 ±0.23     -                -                  -               -                
+lat8                      3      -0.601 ±0.014    -0.0977 ±0.081    71.5 ±0.32    68.8 ±0.49    73.7 ±0.23    29 ±4.2      -11.8 ±6.5          -0.0836 ±0.77       -0.00136 ±0.12     303 ±1.2e+02  22.9 ±2.1      -                -                  -               -                
+reg_1e-3                  3      -0.602 ±0.029    -0.117 ±0.037     71.5 ±0.65    69.1 ±0.83    73.7 ±0.74    32.7 ±1.6    -5.07 ±3.1          -0.487 ±0.57        -0.0251 ±0.29      207 ±29       26.4 ±1.9      -                -                  -               -                
+reg_5e-3                  3      -0.599 ±0.022    -0.0906 ±0.02     71.5 ±0.48    69 ±0.46      73.4 ±0.67    33.1 ±1.1    -15.7 ±19           0.449 ±1.1          -0.0654 ±0.034     230 ±53       24.8 ±1.3      -                -                  -               -                
+rec_no_signals            3      -0.578 ±0.0025   -0.1 ±0.018       71 ±0.057     68.2 ±0.15    73.1 ±0.23    26.7 ±1      -27.4 ±32           0.149 ±1.9          0.0238 ±0.042      213 ±42       24.6 ±2.9      -                -                  -               -                
+sub30                     3      -0.611 ±0.024    -0.109 ±0.0066    71.7 ±0.53    68.8 ±0.24    73.9 ±0.68    30.7 ±3.2    -3.34 ±0.93         -0.285 ±0.34        -0.0312 ±0.0083    220 ±30       13.6 ±0.68     -                -                  -               -                
+adam_paper                3      -0.604 ±0.043    -0.121 ±0.058     71.6 ±0.96    68.9 ±1.4     73.6 ±0.75    32.6 ±6.8    -219 ±3.6e+02       2.94 ±4.3           -0.0309 ±0.068     283 ±71       25.8 ±2.4      -                -                  -               -                
+res                       3      -0.0212 ±0.0059  0.00777 ±0.016    57.1 ±0.16    41.4 ±0.22    65.8 ±0.23    24.2 ±1.8    -0.175 ±0.43        0.149 ±0.2          0.364 ±0.15        407 ±1.8e+02  42.5 ±5.2      -                -                  -               -                
+res_rec_no_signals        3      -0.0239 ±0.013   -0.0075 ±0.009    57.2 ±0.38    41.4 ±0.33    65.8 ±0.63    23.5 ±3.4    -0.0917 ±0.076      -0.0123 ±0.021      0.0456 ±0.022      220 ±95       18.5 ±10       -                -                  -               -                
+res_rec_no_signals_sub30  3      -0.0251 ±0.0049  -0.0118 ±0.011    57.2 ±0.14    41.6 ±0.13    65.9 ±0.064   23.9 ±2.2    -0.0217 ±0.078      0.0792 ±0.099       0.0981 ±0.12       383 ±2.1e+02  9.03 ±4.7      -                -                  -               -                
+res_sub30                 3      -0.0147 ±0.013   -0.00683 ±0.0062  56.9 ±0.37    41.4 ±0.28    65.5 ±0.47    23.3 ±2.7    -0.53 ±0.2          -0.133 ±0.17        0.135 ±0.064       263 ±1.4e+02  36.3 ±34       -0.0137 ±0.015   -0.0122 ±0.012     0.062 ±0.019    -0.0516 ±0.034   
+upper5                    1      -0.0186          -0.00485          57            41.3          65.8          21.4         0.203               0.51                0.296              1.05e+03      16.8           -                -                  -               -                
+vol1e-2                   1      -0.0495          -0.041            57.9          42            66.7          23.9         -0.226              0.388               0.113              570           32.1           -                -                  -               -                
+vol3e-2                   1      -0.0405          -0.0515           57.6          41.9          66.6          21           0.0736              0.215               0.0843             510           40.1           -                -                  -               -                
+storm5                    1      -0.0448          0.00548           57.8          42.2          66.3          24.2         -0.505              -0.0199             0.274              320           21.9           -                -                  -               -                
+combo                     1      -0.0521          -0.0351           58            41.4          67.8          25.6         -0.596              0.778               0.0286             920           50.3           -                -                  -               -                
+prof                      3      0.0688 ±0.039    0.276 ±0.034      54.5 ±1.1     41.7 ±1.5     62.5 ±2       23.9 ±2.9    -0.437 ±0.34        0.124 ±0.16         0.142 ±0.078       437 ±1.7e+02  13.7 ±0.38     -0.0845 ±0.012   -0.0388 ±0.011     0.0593 ±0.0044  -0.0154 ±0.077   
+prof_wide                 3      0.0767 ±0.034    0.24 ±0.038       54.3 ±1       41.5 ±1.8     62 ±1.7       24.5 ±1.8    -0.335 ±0.15        0.00153 ±0.096      0.235 ±0.085       443 ±40       11.9 ±3.2      -0.0789 ±0.014   -0.0266 ±0.026     0.0629 ±0.0046  -0.0133 ±0.05    
+prof_upper5               3      0.0885 ±0.022    0.186 ±0.056      54 ±0.65      40.4 ±1.5     62.2 ±2.4     21.4 ±2.8    0.0672 ±0.091       0.463 ±0.11         0.202 ±0.11        783 ±99       12.7 ±0.12     -0.0366 ±0.014   -0.00712 ±0.013    0.0928 ±0.015   0.139 ±0.11      
+pu5_lat8                  3      0.0562 ±0.048    0.193 ±0.06       54.9 ±1.4     42.4 ±2.1     62.5 ±1.1     23.6 ±3.9    -0.1 ±0.11          0.162 ±0.16         0.127 ±0.11        837 ±90       18.9 ±3.4      -0.0812 ±0.028   -0.0569 ±0.065     0.0538 ±0.028   -0.0392 ±0.034   
+pu5_lat12                 3      0.0607 ±0.016    0.211 ±0.017      54.8 ±0.46    43.8 ±0.25    61.8 ±0.75    27.9 ±3.8    -0.579 ±0.24        0.132 ±0.088        0.124 ±0.1         390 ±87       16.8 ±1.5      -0.0831 ±0.011   -0.0264 ±0.0097    0.0534 ±0.0068  -0.0425 ±0.025   
+pu5_rec48                 3      0.0804 ±0.018    0.199 ±0.015      54.2 ±0.52    40.9 ±2.6     62.3 ±1.2     22.6 ±2      0.0175 ±0.22        0.553 ±0.27         0.291 ±0.04        543 ±2.6e+02  21.7 ±13       -0.0626 ±0.026   -0.0339 ±0.035     0.0777 ±0.024   0.132 ±0.046     
+pu5_stride14              3      0.0909 ±0.0078   0.261 ±0.036      53.9 ±0.23    39.3 ±0.23    62.9 ±0.86    19.9 ±0.93   0.0506 ±0.25        0.369 ±0.44         0.234 ±0.084       987 ±42       20.5 ±1.6      -0.0539 ±0.013   -0.0367 ±0.02      0.0851 ±0.012   0.101 ±0.13      
+pu5_stride7               3      0.0657 ±0.046    0.274 ±0.043      54.6 ±1.3     40.7 ±1.1     63.2 ±3       19.8 ±2.5    0.0654 ±0.16        0.564 ±0.16         0.163 ±0.13        857 ±1.8e+02  33.9 ±0.76     -0.0368 ±0.0054  -0.0271 ±0.02      0.097 ±0.012    0.173 ±0.17      
+pu5_tau7d                 3      0.125 ±0.037     0.279 ±0.015      52.9 ±1.1     38.5 ±0.75    62.1 ±2       19.9 ±2      0.0841 ±0.11        0.41 ±0.094         0.119 ±0.12        457 ±1.1e+02  12.7 ±0.17     -0.0378 ±0.024   -0.000619 ±0.022   0.0792 ±0.03    0.0557 ±0.076    
+pu5_tau30d                3      0.103 ±0.022     0.275 ±0.029      53.5 ±0.65    38.3 ±0.22    63 ±1.1       20.7 ±0.77   -0.0569 ±0.16       0.172 ±0.19         0.106 ±0.19        330 ±17       12.5 ±0        -0.0303 ±0.0091  -0.0122 ±0.01      0.0668 ±0.0024  0.0029 ±0.062    
+pu5_tau7d_last            1      -0.167           0.245             61.1          40.3          73.4          25           0.066               0.458               0.0843             1.1e+03       12.6           -0.107           -0.138             0.0626          0.212            
+pu5_tau7d_incr1           3      0.115 ±0.042     0.293 ±0.016      53.1 ±1.3     38.1 ±0.58    62.9 ±3.6     21.4 ±1.2    0.244 ±0.13         0.519 ±0.17         0.296 ±0.077       410 ±75       27.3 ±1.1      0.00987 ±0.0095  0.0307 ±0.013      0.137 ±0.023    0.221 ±0.059     
+pu5_tau7d_incr3           3      0.114 ±0.024     0.263 ±0.039      53.2 ±0.73    38.4 ±1       62.2 ±0.44    19.9 ±1      0.231 ±0.089        0.581 ±0.042        0.275 ±0.062       303 ±38       26.1 ±4.4e-15  0.0155 ±0.011    0.0267 ±0.0078     0.148 ±0.021    0.267 ±0.065     
+pu5_tau7d_incr10          3      0.131 ±0.013     0.219 ±0.033      52.7 ±0.39    39.1 ±0.95    60.7 ±0.5     21.5 ±1.1    0.305 ±0.024        0.607 ±0.016        0.304 ±0.047       220 ±52       26.4 ±0.1      0.0184 ±0.0054   0.0235 ±0.0084     0.15 ±0.012     0.315 ±0.029     
+incr10_long               1      0.132            0.253             52.7          38.3          61.2          20.7         0.277               0.616               0.299              280           18.6           0.0196           0.0142             0.154           0.333            
+meta_s30                  1      -0.0897          -0.139            59            43.6          67.1          35.1         -0.213              -0.0166             0.00157            330           44.9           -0.0317          -0.00818           0.0235          -0.0215          
+meta_s300                 1      -0.162           -0.382            60.9          43.3          70            41.4         -0.546              -0.0574             0.00263            140           30.6           -0.0268          -0.0166            0.0133          -0.0126          
+incr30                    1      0.106            0.142             53.5          39.1          61.7          21.9         0.221               1.02                0.316              180           26.5           0.0156           0.013              0.14            0.357            
+ctx_nofit                 3      0.0973 ±0.031    0.31 ±0.015       53.7 ±0.93    38.1 ±0.36    63.5 ±1.9     20.5 ±1.8    0.311 ±0.053        0.77 ±0.16          0.323 ±0.032       300 ±30       26.7 ±0.32     0.0195 ±0.0017   0.0253 ±0.012      0.155 ±0.0028   0.306 ±0.049     
+meta_s3                   1      0.13             0.224             52.7          38.6          61            23.2         0.259               0.483               0.293              280           47.4           0.0206           0.0197             0.151           0.318            
+ctx28_nofit               3      0.118 ±0.015     0.265 ±0.013      53.1 ±0.45    38.6 ±0.1     61.7 ±0.61    21.4 ±3.7    0.208 ±0.085        0.639 ±0.14         0.15 ±0.082        307 ±55       39.6 ±22       0.0187 ±0.013    0.0292 ±0.011      0.15 ±0.03      0.324 ±0.1       
+ctx7_nofit                3      0.123 ±0.0082    0.28 ±0.038       52.9 ±0.25    38.1 ±0.46    61.8 ±0.37    20.5 ±0.68   0.183 ±0.1          0.564 ±0.19         0.223 ±0.043       263 ±55       32 ±9          0.0174 ±0.0034   0.0257 ±0.0071     0.154 ±0.0084   0.213 ±0.12      
+ctx_incr3                 3      0.13 ±0.027      0.278 ±0.029      52.7 ±0.83    37.8 ±0.26    62.4 ±1.6     20.9 ±1.1    0.237 ±0.17         0.536 ±0.14         0.191 ±0.19        367 ±72       26.2 ±0.12     0.0186 ±0.0033   0.0244 ±0.0093     0.152 ±0.0027   0.269 ±0.059     
+ctx_incr30                3      0.0935 ±0.056    0.149 ±0.1        53.8 ±1.7     39.4 ±0.82    62 ±2.3       20.2 ±1.4    0.247 ±0.13         0.655 ±0.14         0.246 ±0.09        203 ±47       26.2 ±0.15     0.0179 ±0.0064   0.00713 ±0.0095    0.145 ±0.013    0.375 ±0.036     
+ctx_tau14d                3      0.117 ±0.032     0.252 ±0.027      53.1 ±0.96    38.3 ±0.16    61.9 ±1.2     21 ±1.5      0.22 ±0.13          0.823 ±0.27         0.293 ±0.065       243 ±15       26.1 ±4.4e-15  0.0183 ±0.0035   0.0243 ±0.0075     0.153 ±0.013    0.359 ±0.048     
+ctx_stride14              3      0.114 ±0.05      0.28 ±0.02        53.2 ±1.5     38.1 ±0.16    62.4 ±2.5     20.2 ±2.4    0.319 ±0.036        0.702 ±0.19         0.291 ±0.037       290 ±10       47 ±1.8        0.0203 ±0.0065   0.0173 ±0.015      0.155 ±0.012    0.282 ±0.048     
+rec_w3_d28                3      0.136 ±0.031     0.228 ±0.024      52.5 ±0.94    38.5 ±1.4     61 ±0.31      21.3 ±2.4    0.335 ±0.14         0.59 ±0.11          0.362 ±0.17        253 ±1e+02    29.5 ±0.85     0.0129 ±0.0051   0.0172 ±0.015      0.141 ±0.018    0.29 ±0.1        
+rec_w6_d28                3      0.113 ±0.026     0.255 ±0.022      53.2 ±0.77    38.7 ±1.4     62 ±0.09      21.3 ±2      0.318 ±0.16         0.628 ±0.049        0.33 ±0.21         257 ±90       29 ±0.44       0.012 ±0.0062    0.0109 ±0.019      0.141 ±0.015    0.309 ±0.063     
+ctx_nofit_ens             1      0.13             0.324             52.7          37.7          62            18.3         0.393               0.777               0.363              -             -              0.0294           0.0326             0.174           0.374            
+pu5_tau7d_incr10_ens      1      0.151            0.236             52.1          38.5          60            19.9         0.419               0.607               0.414              -             -              0.0294           0.0309             0.172           0.403            

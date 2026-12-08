@@ -1,7 +1,8 @@
 """
 Test error of a trained run in profile units, on the real surveys only (interpolated days are left out).
 
-    python thesis/evaluate.py      # evaluates the run of the current settings in common.py
+    python thesis/evaluate.py                  # evaluates the run of the current settings in common.py
+    python thesis/evaluate.py upper5_seed42    # a run folder made by sweep.py (its settings.json is used)
 
 train.py calls evaluate() at the end of every run. Each call appends one row to thesis/model/results.csv,
 so all runs can be compared on the same numbers whatever their normalization or loss weights.
@@ -19,12 +20,30 @@ Columns
                          test window; predicted vs observed volume change (m3/m) across the storm.
                          storm_skill_volume = 1 - MSE / mean(observed change^2): > 0 beats "no change"
                          storm_ratio_volume = predicted / observed mean change (1 = right size, < 1 = too weak)
+  incr7_* (temporal-gradient measures): each test survey is paired with the latest survey 7-10 days earlier in the
+                         same window, and the predicted change between the two is compared with the observed one.
+                         A storm the model misses counts once, in the week it happens, not again in every later survey.
+                         incr7_skill = 1 - MSE(predicted - observed weekly change) / MSE(observed weekly change):
+                         > 0 beats "nothing changes this week". incr7_corr: correlation of predicted and observed
+                         weekly changes (all points). *_storm: weeks that contain a day with max H >= STORM_H.
+                         incr7_corr_volume, incr7_ratio_volume: the same for the weekly change of beach volume.
 """
 import os
+import sys
+import json
+from pathlib import Path
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+_thesis = Path(__file__).resolve().parent
+sys.path.insert(0, str(_thesis))
+RUN_ARG = sys.argv[1] if __name__ == '__main__' and len(sys.argv) > 1 else None
+if RUN_ARG:    # settings of a sweep run, read before common.py is imported
+    _settings = json.loads((_thesis / 'model' / RUN_ARG / 'settings.json').read_text())
+    if not _settings.get('EXPERIMENT'):
+        sys.exit(f'{RUN_ARG} was not made by sweep.py: set its settings in common.py and run without an argument')
+    os.environ['LDNETS_OVERRIDES'] = json.dumps(_settings.get('OVERRIDES', {}))
+    os.environ['LDNETS_EXPERIMENT'] = _settings['EXPERIMENT']
 import csv
-import json
 from datetime import datetime
 
 import numpy as np
@@ -92,6 +111,10 @@ def metrics(model, dataset):
     for name in ('volume', 'shoreline'):
         result[f'rmse_{name}'] = float(np.sqrt(np.nanmean((found_pred[name] - found_true[name]) ** 2)))
 
+    result.update(increment_metrics(model, dataset, raw, samples, denormalize, x))
+    if common.RESIDUAL and common.META_CONTEXT and hasattr(model, 'inner_trace'):
+        result.update(inner_metrics(model, dataset, norm))
+
     storms_path = common.REPO_ROOT / 'thesis' / 'data' / 'storms.csv'
     if storms_path.exists():
         result.update(storm_metrics(model, dataset, raw, samples, denormalize, x, storms_path))
@@ -99,6 +122,54 @@ def metrics(model, dataset):
     result['n_windows'] = int(dataset['num_samples'])
     result['n_surveys'] = int(len(idx))
     return result
+
+
+def inner_metrics(model, dataset, norm):
+    """Context fit of the inner loop (META_CONTEXT) on the test windows with a context survey: RMS (cm) of the predicted vs
+    observed change between the context surveys and day 0 before the inner steps (ctx_rms_start) and after them
+    (ctx_rms_fitted), the share of the squared error the steps remove (inner_reduction) and the gradient norm at the start."""
+    errors, grad = model.inner_trace(dataset)
+    half_range = float(np.mean(norm['out_fields_max'] - norm['out_fields_min'])) / 2
+    return {'ctx_rms_start': float(np.sqrt(errors[0]) * half_range), 'ctx_rms_fitted': float(np.sqrt(errors[-1]) * half_range),
+            'inner_reduction': float(1 - errors[-1] / errors[0]), 'inner_grad': grad}
+
+
+def increment_metrics(model, dataset, raw, samples, denormalize, x, lag=(7, 10)):
+    """Predicted vs observed change between each survey and the latest survey lag[0]-lag[1] days before it."""
+    predicted = denormalize(model(dataset))[..., 0]                   # [windows x days x points], every day
+    observed = np.asarray(raw['output'])[samples]
+    real = np.asarray(raw['real'])[samples]
+    names = list(raw['sign_names'])
+    stormy = raw['sign'][samples][:, :, names.index('hmax')] >= common.STORM_H ** 2
+    pairs = []                                                         # (window, earlier day, later day)
+    for w in range(real.shape[0]):
+        days = np.flatnonzero(real[w])
+        for d in days[days >= lag[0]]:
+            earlier = days[(days >= d - lag[1]) & (days <= d - lag[0])]
+            if len(earlier):
+                pairs.append((w, earlier[-1], d))
+    if not pairs:
+        return {}
+    w, a, b = np.array(pairs).T
+    d_pred = predicted[w, b] - predicted[w, a]                          # [pairs x points], cm
+    d_obs = observed[w, b] - observed[w, a]
+    storm = np.array([stormy[i, j:k + 1].any() for i, j, k in pairs])
+    def skill(rows):
+        return float(1 - np.mean((d_pred[rows] - d_obs[rows]) ** 2) / np.mean(d_obs[rows] ** 2)) if rows.any() else float('nan')
+    v_pred = np.diff(events.indicators(np.stack([predicted[w, a], predicted[w, b]], 1), x)['volume'], axis=1)[:, 0]
+    v_obs = np.diff(events.indicators(np.stack([observed[w, a], observed[w, b]], 1), x)['volume'], axis=1)[:, 0]
+    ok = np.isfinite(v_pred) & np.isfinite(v_obs)
+    everything = np.ones(len(pairs), bool)
+    return {
+        'incr7_rmse': _rmse(d_pred - d_obs),
+        'incr7_skill': skill(everything),
+        'incr7_skill_storm': skill(storm),
+        'incr7_corr': float(np.corrcoef(d_pred.ravel(), d_obs.ravel())[0, 1]),
+        'incr7_corr_storm': float(np.corrcoef(d_pred[storm].ravel(), d_obs[storm].ravel())[0, 1]) if storm.any() else float('nan'),
+        'incr7_corr_volume': float(np.corrcoef(v_pred[ok], v_obs[ok])[0, 1]),
+        'incr7_ratio_volume': float(np.sum(v_pred[ok] * v_obs[ok]) / np.sum(v_obs[ok] ** 2)),
+        'n_incr7': int(len(pairs)), 'n_incr7_storm': int(storm.sum()),
+    }
 
 
 def storm_metrics(model, dataset, raw, samples, denormalize, x, storms_path):
@@ -138,8 +209,14 @@ def evaluate(model, dataset_tests, best_epoch=None, stopped_epoch=None, seconds=
     result = metrics(model, dataset_tests)
     print('test (real surveys only, profile units): ' + ', '.join(
         f'{k} {v:.4g}' if isinstance(v, float) else f'{k} {v}' for k, v in result.items()))
-    row = {'date': datetime.now().strftime('%Y-%m-%d %H:%M'), 'run': common.RUN_NAME,
-           'experiment': common.EXPERIMENT, 'seed': common.SEED, 'train_stride': common.TRAIN_STRIDE,
+    save_row(result, common.RUN_NAME, common.EXPERIMENT, common.SEED, best_epoch, stopped_epoch, seconds)
+    return result
+
+
+def save_row(result, run, experiment, seed, best_epoch=None, stopped_epoch=None, seconds=None):
+    """Appends one row of results to RESULTS_PATH (ensemble.py uses it too)."""
+    row = {'date': datetime.now().strftime('%Y-%m-%d %H:%M'), 'run': run,
+           'experiment': experiment, 'seed': seed, 'train_stride': common.TRAIN_STRIDE,
            'overrides': json.dumps(common.OVERRIDES, sort_keys=True),
            'best_epoch': best_epoch, 'stopped_epoch': stopped_epoch,
            'minutes': None if seconds is None else round(seconds / 60, 1), **result}
@@ -147,6 +224,10 @@ def evaluate(model, dataset_tests, best_epoch=None, stopped_epoch=None, seconds=
     if RESULTS_PATH.exists():
         with open(RESULTS_PATH, newline='') as f:
             rows = list(csv.DictReader(f))
+    earlier = [r for r in rows if r.get('run') == row['run']]
+    for key in ('best_epoch', 'stopped_epoch', 'minutes'):        # re-evaluation: keep the training run's numbers
+        if row[key] is None and earlier and earlier[-1].get(key) not in (None, ''):
+            row[key] = earlier[-1][key]
     rows.append(row)
     columns = list(dict.fromkeys(k for r in rows for k in r))      # keeps the old columns, adds new ones
     RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -155,14 +236,11 @@ def evaluate(model, dataset_tests, best_epoch=None, stopped_epoch=None, seconds=
         writer.writeheader()
         writer.writerows(rows)
     print(f'appended to {RESULTS_PATH}')
-    return result
 
 
 if __name__ == '__main__':
     _, _, dataset_tests = common.load_datasets()
+    model_dir = _thesis / 'model' / RUN_ARG / 'trained_model' if RUN_ARG else common.MODEL_DIR
     model = common.LDNetModel.load(common.problem, common.normalization, common.num_latent_states,
-                                   common.dt, common.dt_base, common.MODEL_DIR)
-    best_epoch = None
-    if common.HISTORY_PATH.exists():
-        best_epoch = int(np.load(common.HISTORY_PATH)['best_epoch'])
-    evaluate(model, dataset_tests, best_epoch)
+                                   common.dt, common.dt_base, model_dir)
+    evaluate(model, dataset_tests)

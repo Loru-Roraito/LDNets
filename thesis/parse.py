@@ -11,6 +11,7 @@ import numpy as np
 from datetime import datetime
 
 DAYS_N = 112 # number of days in a sample
+CONTEXT_DAYS = 28   # days before each window kept as context (surveys and forcing); runs use the last META_CONTEXT_DAYS (common.py)
 HOUR_N = 24 # number of hours in a day 
 WAVE_N = 12 # number of expected wave measurements per day
 TIDE_N = 24 # number of expected tide measurements per day
@@ -174,6 +175,14 @@ if SNAP_START:
 def windows(array):
     return array[start_days[:, None] + np.arange(DAYS_N)]
 
+# context: the CONTEXT_DAYS days before each window (day -CONTEXT_DAYS .. -1), before the windows are cut
+context_days = start_days[:, None] - CONTEXT_DAYS + np.arange(CONTEXT_DAYS)
+context_inside = context_days >= 0
+context_days = np.clip(context_days, 0, None)
+context_output = coasts[context_days]                        # cm, interpolated between surveys
+context_signals = signals[context_days]
+context_real = (coast_quality[context_days] > 0) & context_inside
+
 coasts = windows(coasts)                       
 profile0 = coasts[:, 0, :].copy()        # PCA transformed by common.load_datasets() in train.py
 output = coasts
@@ -218,6 +227,12 @@ split = np.where(valid & (block(first_day) == block(last_day)), block(first_day)
 low_quality = ~valid & (block(first_day) == 2) & (block(last_day) == 2)
 split[low_quality] = 3
 
+# a context survey from another year block than its window (train vs validation vs test) is not used
+context_date = np.datetime64(START_DATE, "D") + context_days.astype("timedelta64[D]")
+context_real &= block(context_date) == block(first_day)[:, None]
+print(f"context: {CONTEXT_DAYS} days before each window; surveys in it: median {np.median(context_real.sum(axis=1)):.0f}, "
+      f"windows with none: {np.sum(context_real.sum(axis=1) == 0)}")
+
 print(f"windows with >10% predicted tide: train {np.sum((split == 0) & (tide_predicted_share > 0.1))}, "
       f"validation {np.sum((split == 1) & (tide_predicted_share > 0.1))}, test {np.sum((split == 2) & (tide_predicted_share > 0.1))}")
 print(f"split: train {np.sum(split == 0)}, validation {np.sum(split == 1)}, test {np.sum(split == 2)}, "
@@ -229,6 +244,10 @@ dataset = {
     "sign_names": sign_names,
     "output": output,
     "real": real,
+    "context_output": context_output,
+    "context_sign": context_signals,
+    "context_real": context_real,
+    "context_days": CONTEXT_DAYS,
     "valid": valid,
     "split": split,
     "checks": np.stack(list(checks.values()), axis=1), 

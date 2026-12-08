@@ -107,10 +107,63 @@ STAGES = {
         "pu5_tau7d":  {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168},
         "pu5_tau30d": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 720},
     }),
+    13: ("pu5_tau7d with the last epoch's weights instead of the best", {
+        "pu5_tau7d_last": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5,
+                           "dt_base": 168, "KEEP_BEST": False, "PATIENCE": 0},
+    }),
+    14: ("weekly-change loss on top of pu5_tau7d", {
+        "pu5_tau7d_incr1": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 1},
+        "pu5_tau7d_incr3": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 3},
+        "pu5_tau7d_incr10": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10},
+    }),
+    15: ("meta-learning from the 14 days before day 0, on top of pu5_tau7d_incr10", {
+        "incr10_long": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                        "num_epochs_BFGS": 3000, "PATIENCE": 500},
+        "meta_s30":    {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                        "num_epochs_BFGS": 3000, "PATIENCE": 500, "META_CONTEXT": True, "INNER_STEPS": 3, "INNER_SIZE": 30},
+        "meta_s300":   {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                        "num_epochs_BFGS": 3000, "PATIENCE": 500, "META_CONTEXT": True, "INNER_STEPS": 3, "INNER_SIZE": 300},
+        "incr30":      {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 30},
+    }),
+    16: ("meta-learning diagnostics on top of pu5_tau7d_incr10", {
+        "ctx_nofit": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                      "META_CONTEXT": True, "INNER_STEPS": 0},
+        "meta_s3":   {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                      "META_CONTEXT": True, "INNER_STEPS": 3, "INNER_SIZE": 3},
+    }),
+    17: ("context length on top of ctx_nofit", {
+        "ctx28_nofit": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                        "META_CONTEXT": True, "INNER_STEPS": 0, "META_CONTEXT_DAYS": 28},
+    }),
+    18: ("context length and storm emphasis on top of ctx_nofit", {
+        "ctx7_nofit":   {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                         "META_CONTEXT": True, "INNER_STEPS": 0, "META_CONTEXT_DAYS": 7},
+        "ctx_incr3":    {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 3,
+                         "META_CONTEXT": True, "INNER_STEPS": 0},
+        "ctx_incr30":   {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 30,
+                         "META_CONTEXT": True, "INNER_STEPS": 0},
+        "ctx_tau14d":   {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 336, "INCR_WEIGHT": 10,
+                         "META_CONTEXT": True, "INNER_STEPS": 0},
+        "ctx_stride14": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                         "META_CONTEXT": True, "INNER_STEPS": 0, "TRAIN_STRIDE": 14},
+    }),
+    19: ("weight the 4 weeks after a storm (recovery) on top of pu5_tau7d_incr10", {
+        "rec_w3_d28": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                       "STORM_WEIGHT": 3, "STORM_DAYS": 28},
+        "rec_w6_d28": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                       "STORM_WEIGHT": 6, "STORM_DAYS": 28},
+    }),
+    20: ("monthly change loss on top of pu5_tau7d_incr10", {
+        "incr_month":      {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                            "INCR_LAG": [[7, 10], [25, 31]]},
+        "incr_month_only": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                            "INCR_LAG": [25, 31]},
+    }),
 }
 
 SUMMARY_COLUMNS = ["skill", "skill_storm", "rmse", "rmse_d1_28", "rmse_d85_111", "rmse_volume",
-                   "storm_skill_volume", "storm_ratio_volume", "storm_corr_volume", "best_epoch", "minutes"]
+                   "storm_skill_volume", "storm_ratio_volume", "storm_corr_volume", "best_epoch", "minutes",
+                   "incr7_skill", "incr7_skill_storm", "incr7_corr", "incr7_corr_volume"]
 
 
 def read_results():
