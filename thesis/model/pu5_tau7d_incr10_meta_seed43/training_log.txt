@@ -1,0 +1,119 @@
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-10 14:21:31] epoch    0   -   training loss: 1.586e-01   -   validation loss 1.605e-01  *
+    inner fit (validation): context RMS 78.48 -> 50.66 cm in 3 steps of 3 (+58.3% of the squared error); gradient norm 2.57e-02
+training (Adam)...
+[2026-12-10 14:21:55] epoch   10   -   training loss: 4.257e-02   -   validation loss 4.272e-02  *
+[2026-12-10 14:22:18] epoch   20   -   training loss: 2.799e-02   -   validation loss 2.994e-02  *
+[2026-12-10 14:22:42] epoch   30   -   training loss: 2.520e-02   -   validation loss 2.796e-02  *
+[2026-12-10 14:23:05] epoch   40   -   training loss: 2.434e-02   -   validation loss 2.718e-02  *
+[2026-12-10 14:23:28] epoch   50   -   training loss: 2.405e-02   -   validation loss 2.700e-02  *
+[2026-12-10 14:23:51] epoch   60   -   training loss: 2.391e-02   -   validation loss 2.693e-02  *
+[2026-12-10 14:24:13] epoch   70   -   training loss: 2.382e-02   -   validation loss 2.686e-02  *
+[2026-12-10 14:24:36] epoch   80   -   training loss: 2.376e-02   -   validation loss 2.681e-02  *
+[2026-12-10 14:24:59] epoch   90   -   training loss: 2.371e-02   -   validation loss 2.678e-02  *
+[2026-12-10 14:25:22] epoch  100   -   training loss: 2.367e-02   -   validation loss 2.676e-02  *
+    inner fit (validation): context RMS 74.45 -> 69.40 cm in 3 steps of 3 (+13.1% of the squared error); gradient norm 1.08e-02
+training (BFGS)...
+[2026-12-10 14:25:53] epoch  110   -   training loss: 2.338e-02   -   validation loss 2.661e-02  *
+[2026-12-10 14:26:19] epoch  120   -   training loss: 2.329e-02   -   validation loss 2.653e-02  *
+[2026-12-10 14:26:45] epoch  130   -   training loss: 2.314e-02   -   validation loss 2.647e-02  *
+[2026-12-10 14:27:10] epoch  140   -   training loss: 2.300e-02   -   validation loss 2.651e-02
+[2026-12-10 14:27:36] epoch  150   -   training loss: 2.282e-02   -   validation loss 2.636e-02  *
+[2026-12-10 14:28:02] epoch  160   -   training loss: 2.265e-02   -   validation loss 2.623e-02  *
+[2026-12-10 14:28:27] epoch  170   -   training loss: 2.252e-02   -   validation loss 2.632e-02
+[2026-12-10 14:28:52] epoch  180   -   training loss: 2.235e-02   -   validation loss 2.624e-02
+[2026-12-10 14:29:17] epoch  190   -   training loss: 2.224e-02   -   validation loss 2.618e-02  *
+[2026-12-10 14:29:42] epoch  200   -   training loss: 2.216e-02   -   validation loss 2.612e-02  *
+    inner fit (validation): context RMS 141.50 -> 89.69 cm in 3 steps of 3 (+59.8% of the squared error); gradient norm 5.97e-02
+[2026-12-10 14:30:09] epoch  210   -   training loss: 2.205e-02   -   validation loss 2.606e-02  *
+[2026-12-10 14:30:37] epoch  220   -   training loss: 2.192e-02   -   validation loss 2.589e-02  *
+[2026-12-10 14:31:03] epoch  230   -   training loss: 2.177e-02   -   validation loss 2.584e-02  *
+[2026-12-10 14:31:31] epoch  240   -   training loss: 2.165e-02   -   validation loss 2.579e-02  *
+[2026-12-10 14:31:56] epoch  250   -   training loss: 2.150e-02   -   validation loss 2.562e-02  *
+[2026-12-10 14:32:22] epoch  260   -   training loss: 2.139e-02   -   validation loss 2.574e-02
+[2026-12-10 14:32:48] epoch  270   -   training loss: 2.124e-02   -   validation loss 2.561e-02  *
+[2026-12-10 14:33:14] epoch  280   -   training loss: 2.115e-02   -   validation loss 2.557e-02  *
+[2026-12-10 14:33:39] epoch  290   -   training loss: 2.105e-02   -   validation loss 2.549e-02  *
+[2026-12-10 14:34:04] epoch  300   -   training loss: 2.097e-02   -   validation loss 2.549e-02  *
+    inner fit (validation): context RMS 162.60 -> 71.01 cm in 3 steps of 3 (+80.9% of the squared error); gradient norm 1.11e-01
+[2026-12-10 14:34:31] epoch  310   -   training loss: 2.089e-02   -   validation loss 2.543e-02  *
+[2026-12-10 14:34:57] epoch  320   -   training loss: 2.082e-02   -   validation loss 2.553e-02
+[2026-12-10 14:35:23] epoch  330   -   training loss: 2.075e-02   -   validation loss 2.562e-02
+[2026-12-10 14:35:49] epoch  340   -   training loss: 2.069e-02   -   validation loss 2.565e-02
+[2026-12-10 14:36:15] epoch  350   -   training loss: 2.061e-02   -   validation loss 2.574e-02
+[2026-12-10 14:36:41] epoch  360   -   training loss: 2.054e-02   -   validation loss 2.588e-02
+[2026-12-10 14:37:07] epoch  370   -   training loss: 2.047e-02   -   validation loss 2.596e-02
+[2026-12-10 14:37:33] epoch  380   -   training loss: 2.040e-02   -   validation loss 2.599e-02
+[2026-12-10 14:37:59] epoch  390   -   training loss: 2.032e-02   -   validation loss 2.595e-02
+[2026-12-10 14:38:25] epoch  400   -   training loss: 2.025e-02   -   validation loss 2.612e-02
+    inner fit (validation): context RMS 202.23 -> 72.74 cm in 3 steps of 3 (+87.1% of the squared error); gradient norm 1.61e-01
+[2026-12-10 14:38:52] epoch  410   -   training loss: 2.017e-02   -   validation loss 2.623e-02
+[2026-12-10 14:39:19] epoch  420   -   training loss: 2.007e-02   -   validation loss 2.624e-02
+[2026-12-10 14:39:47] epoch  430   -   training loss: 1.999e-02   -   validation loss 2.629e-02
+[2026-12-10 14:40:14] epoch  440   -   training loss: 1.991e-02   -   validation loss 2.630e-02
+[2026-12-10 14:40:40] epoch  450   -   training loss: 1.983e-02   -   validation loss 2.626e-02
+[2026-12-10 14:41:06] epoch  460   -   training loss: 1.975e-02   -   validation loss 2.636e-02
+[2026-12-10 14:41:33] epoch  470   -   training loss: 1.968e-02   -   validation loss 2.653e-02
+[2026-12-10 14:42:00] epoch  480   -   training loss: 1.961e-02   -   validation loss 2.665e-02
+[2026-12-10 14:42:28] epoch  490   -   training loss: 1.954e-02   -   validation loss 2.656e-02
+[2026-12-10 14:42:56] epoch  500   -   training loss: 1.948e-02   -   validation loss 2.660e-02
+    inner fit (validation): context RMS 187.21 -> 81.06 cm in 3 steps of 3 (+81.3% of the squared error); gradient norm 1.41e-01
+[2026-12-10 14:43:26] epoch  510   -   training loss: 1.942e-02   -   validation loss 2.659e-02
+[2026-12-10 14:43:54] epoch  520   -   training loss: 1.936e-02   -   validation loss 2.657e-02
+[2026-12-10 14:44:20] epoch  530   -   training loss: 1.930e-02   -   validation loss 2.669e-02
+[2026-12-10 14:44:49] epoch  540   -   training loss: 1.925e-02   -   validation loss 2.670e-02
+[2026-12-10 14:45:17] epoch  550   -   training loss: 1.918e-02   -   validation loss 2.673e-02
+[2026-12-10 14:45:45] epoch  560   -   training loss: 1.911e-02   -   validation loss 2.678e-02
+[2026-12-10 14:46:14] epoch  570   -   training loss: 1.905e-02   -   validation loss 2.681e-02
+[2026-12-10 14:46:42] epoch  580   -   training loss: 1.898e-02   -   validation loss 2.686e-02
+[2026-12-10 14:47:10] epoch  590   -   training loss: 1.893e-02   -   validation loss 2.696e-02
+[2026-12-10 14:47:37] epoch  600   -   training loss: 1.887e-02   -   validation loss 2.697e-02
+    inner fit (validation): context RMS 167.29 -> 78.26 cm in 3 steps of 3 (+78.1% of the squared error); gradient norm 1.19e-01
+[2026-12-10 14:48:06] epoch  610   -   training loss: 1.881e-02   -   validation loss 2.697e-02
+early stop: no improvement of the validation loss for 300 epochs
+restored the weights of epoch 310 (validation loss 2.543e-02)
+Model saved to /home/davide/LDNets/thesis/model/pu5_tau7d_incr10_meta_seed43/trained_model
+History saved to /home/davide/LDNets/thesis/model/pu5_tau7d_incr10_meta_seed43/training_history.npz
+Run folder: /home/davide/LDNets/thesis/model/pu5_tau7d_incr10_meta_seed43
+training time: 28.6 min
+test (real surveys only, profile units): rmse 52.37, mae 36.74, bias -1.27, skill 0.1415, rmse_persistence 56.52, rmse_d1_28 38.46, rmse_d29_56 51.59, rmse_d57_84 57.05, rmse_d85_111 60.41, rmse_storm 60.26, skill_storm 0.3052, n_storm_windows 41, rmse_pred_tide 55.13, rmse_obs_tide 51.7, n_pred_tide_windows 70, rmse_volume 20.63, rmse_shoreline 15.32, incr7_rmse 34.48, incr7_skill 0.02506, incr7_skill_storm 0.03423, incr7_corr 0.1677, incr7_corr_storm 0.1781, incr7_corr_volume 0.2991, incr7_ratio_volume 0.1597, n_incr7 5015, n_incr7_storm 500, ctx_rms_start 184.8, ctx_rms_fitted 71.35, inner_reduction 0.8509, inner_grad 0.1452, storm_rmse_volume 12.41, storm_skill_volume 0.358, storm_ratio_volume 0.7207, storm_corr_volume 0.2969, n_storm_impacts 281, n_storms 26, n_windows 159, n_surveys 5463
+appended to /home/davide/LDNets/thesis/model/results.csv
+
+last epoch (610):
+test (real surveys only, profile units): rmse 56.05, mae 38.48, bias -0.9986, skill 0.01645, rmse_persistence 56.52, rmse_d1_28 39.16, rmse_d29_56 53.95, rmse_d57_84 61.6, rmse_d85_111 66.6, rmse_storm 64.01, skill_storm 0.2159, n_storm_windows 41, rmse_pred_tide 56.24, rmse_obs_tide 56.01, n_pred_tide_windows 70, rmse_volume 20.5, rmse_shoreline 16.84, incr7_rmse 34.98, incr7_skill -0.003546, incr7_skill_storm -0.006062, incr7_corr 0.1582, incr7_corr_storm 0.1492, incr7_corr_volume 0.3138, incr7_ratio_volume 0.1732, n_incr7 5015, n_incr7_storm 500, ctx_rms_start 189.2, ctx_rms_fitted 82.75, inner_reduction 0.8088, inner_grad 0.1517, storm_rmse_volume 13, storm_skill_volume 0.2956, storm_ratio_volume 0.5938, storm_corr_volume 0.3314, n_storm_impacts 281, n_storms 26, n_windows 159, n_surveys 5463
+appended to /home/davide/LDNets/thesis/model/results.csv

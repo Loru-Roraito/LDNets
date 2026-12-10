@@ -68,7 +68,47 @@ def _skill(error, error_persistence):
     return float(1 - np.mean(error ** 2) / np.mean(error_persistence ** 2))
 
 
+def change_metrics(model, dataset):
+    """TARGET = abs_change_*: scores of the predicted mean absolute profile change (cm), as for the first scalar model.
+    No "no change" baseline exists for this target, so skill is against the training mean and the monthly climatology
+    (training mean of the calendar month); AUC = how well the prediction ranks the extreme changes (above the training
+    95th percentile) over the others; storm = the quarter of windows with the highest daily max H, as in metrics."""
+    from scipy.stats import rankdata
+    idx = dataset['mask_idx'].numpy()
+    window, day = idx[:, 0], idx[:, 1]
+    norm = utils.analyze_normalization(common.problem, common.normalization)
+    denormalize = lambda v: utils.normalize_back(np.asarray(v), norm['out_fields_min'], norm['out_fields_max'], axis=len(v.shape) - 1)
+    predicted = denormalize(model.predict_surveys(dataset))[..., 0].reshape(len(idx))
+    observed = denormalize(dataset['target'])[..., 0].reshape(len(idx))
+    raw = np.load(common.DATA_PATH, allow_pickle=True)[()]
+    samples = dataset['sample_indices']
+    first = np.datetime64(common.START_DATE, 'D') + (np.asarray(raw['sample_dates'])[samples] // 24).astype('timedelta64[D]')
+    month = (first[window] + day.astype('timedelta64[D]')).astype('datetime64[M]').astype(int) % 12
+    stats = common.CHANGE_STATS
+    mse = lambda e: float(np.mean(np.square(e)))
+    error = predicted - observed
+    result = {'change_rmse': float(np.sqrt(mse(error))), 'change_bias': float(np.mean(error)),
+              'change_corr': float(np.corrcoef(predicted, observed)[0, 1]),
+              'change_skill_mean': 1 - mse(error) / mse(stats['mean'] - observed),
+              'change_skill_month': 1 - mse(error) / mse(np.asarray(stats['month'])[month] - observed)}
+    events = observed > stats['p95']
+    if 0 < events.sum() < len(events):
+        ranks = rankdata(predicted)
+        result['change_auc95'] = float((ranks[events].sum() - events.sum() * (events.sum() + 1) / 2) / (events.sum() * (~events).sum()))
+    result['change_events'] = int(events.sum())
+    names = [s['name'] for s in common.problem['input_signals']]
+    if 'hmax' in names:
+        level = raw['sign'][samples][:, :, list(raw['sign_names']).index('hmax')].max(axis=1)
+        rows = (level >= np.percentile(level, 75))[window]
+        result['change_corr_storm'] = float(np.corrcoef(predicted[rows], observed[rows])[0, 1])
+        result['change_skill_storm'] = 1 - mse(error[rows]) / mse(stats['mean'] - observed[rows])
+    result['surveys'] = int(len(idx))
+    return result
+
+
 def metrics(model, dataset):
+    if common.TARGET != 'profile':
+        return change_metrics(model, dataset)
     idx = dataset['mask_idx'].numpy()                       # [M x 2]: window, day
     norm = utils.analyze_normalization(common.problem, common.normalization)
     denormalize = lambda v: utils.normalize_back(np.asarray(v), norm['out_fields_min'], norm['out_fields_max'], axis=len(v.shape) - 1)
@@ -205,11 +245,13 @@ def storm_metrics(model, dataset, raw, samples, denormalize, x, storms_path):
     }
 
 
-def evaluate(model, dataset_tests, best_epoch=None, stopped_epoch=None, seconds=None):
+def evaluate(model, dataset_tests, best_epoch=None, stopped_epoch=None, seconds=None, run=None, experiment=None):
+    """run, experiment: the names of the results.csv row (default: this run's)."""
     result = metrics(model, dataset_tests)
     print('test (real surveys only, profile units): ' + ', '.join(
         f'{k} {v:.4g}' if isinstance(v, float) else f'{k} {v}' for k, v in result.items()))
-    save_row(result, common.RUN_NAME, common.EXPERIMENT, common.SEED, best_epoch, stopped_epoch, seconds)
+    save_row(result, run or common.RUN_NAME, common.EXPERIMENT if experiment is None else experiment, common.SEED,
+             best_epoch, stopped_epoch, seconds)
     return result
 
 

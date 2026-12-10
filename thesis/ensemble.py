@@ -20,6 +20,12 @@ Extra columns, from the spread between the members on the test surveys:
 The averaged prediction of every test day is saved in thesis/model/<experiment>_ens/test_prediction.npz
 (test_prediction_45+46+47.npz with --seeds), for compare.py.
 
+<experiment>_last and <experiment>_best (when no experiment of that name exists) are the same runs with the weights
+of the last epoch or of the best validation epoch (trained_model_last/, trained_model_best/; train.py saves both
+since the best-and-last patch). compare.py, storm_test.py, view_ensemble.py and final_figures.py take these names too:
+
+    python thesis/ensemble.py pu5_tau7d_incr10_enc_last
+
 storm_test.py uses the same ensemble when given an experiment name instead of a run.
 """
 import json
@@ -31,22 +37,36 @@ THESIS = Path(__file__).resolve().parent
 sys.path.insert(0, str(THESIS))
 
 
+WEIGHTS = {'_last': 'trained_model_last', '_best': 'trained_model_best'}
+
+
+def split_weights(experiment):
+    """'x_last' -> ('x', 'trained_model_last') when no experiment x_last was trained; else (experiment, 'trained_model')."""
+    for suffix, folder in WEIGHTS.items():
+        if experiment.endswith(suffix) and not any((THESIS / 'model').glob(f'{experiment}_seed*')):
+            return experiment[:-len(suffix)], folder
+    return experiment, 'trained_model'
+
+
 def find_members(experiment, seeds=None):
-    """Run folders <experiment>_seed<n> with a trained model, and their shared settings (no TensorFlow needed)."""
+    """Run folders <experiment>_seed<n> with a trained model, and their shared settings (no TensorFlow needed).
+    settings['WEIGHTS'] is the folder of the weights to load (see split_weights)."""
+    experiment, weights = split_weights(experiment)
     dirs = []
     for d in sorted((THESIS / 'model').glob(f'{experiment}_seed*')):
         seed = d.name[len(experiment) + len('_seed'):]
-        if seed.isdigit() and (d / 'trained_model').exists() and (d / 'settings.json').exists():
+        if seed.isdigit() and (d / weights).exists() and (d / 'settings.json').exists():
             if seeds is None or int(seed) in seeds:
                 dirs.append(d)
     if not dirs:
-        sys.exit(f'no trained run thesis/model/{experiment}_seed<n>/' + (f' for seeds {seeds}' if seeds else ''))
+        sys.exit(f'no trained run thesis/model/{experiment}_seed<n>/{weights}/' + (f' for seeds {seeds}' if seeds else '')
+                 + ('' if weights == 'trained_model' else ' (only runs trained after the best-and-last patch have it)'))
     settings = [json.loads((d / 'settings.json').read_text()) for d in dirs]
     differ = {k for s in settings[1:] for k in set(s['OVERRIDES']) | set(settings[0]['OVERRIDES'])
               if k != 'SEED' and s['OVERRIDES'].get(k) != settings[0]['OVERRIDES'].get(k)}
     if differ:
         sys.exit(f'the runs of {experiment} differ in {sorted(differ)}: not seeds of one experiment')
-    return dirs, settings[0]
+    return dirs, {**settings[0], 'WEIGHTS': weights}
 
 
 def use_settings(settings):
@@ -66,10 +86,11 @@ class EnsembleModel:
         self.last_output = None                # [windows x days x points x fields] of the last call
 
     @classmethod
-    def load(cls, dirs):
+    def load(cls, dirs, weights='trained_model'):
+        """weights: the folder in each run (trained_model, trained_model_last or trained_model_best)."""
         import common
         models = [common.LDNetModel.load(common.problem, common.normalization, common.num_latent_states,
-                                         common.dt, common.dt_base, d / 'trained_model') for d in dirs]
+                                         common.dt, common.dt_base, d / weights) for d in dirs]
         return cls(models, [d.name for d in dirs])
 
     def _mean(self, outputs):
@@ -110,14 +131,16 @@ if __name__ == '__main__':
 
     print(f'{len(dirs)} members: {", ".join(d.name for d in dirs)}')
     _, _, test = common.load_datasets()
-    model = EnsembleModel.load(dirs)
+    if settings['WEIGHTS'] != 'trained_model':
+        print(f'weights: {settings["WEIGHTS"]}/')
+    model = EnsembleModel.load(dirs, settings['WEIGHTS'])
     result = evaluate.metrics(model, test)
 
     norm = utils.analyze_normalization(common.problem, common.normalization)
     back = lambda v: utils.normalize_back(np.asarray(v), norm['out_fields_min'], norm['out_fields_max'], axis=len(v.shape) - 1)[..., 0]
     members, target = back(model.member_surveys), back(test['target'])          # [members x surveys x points], [surveys x points]
     spread = float(np.sqrt(np.mean(np.var(members, axis=0, ddof=1)))) if len(dirs) > 1 else float('nan')
-    result.update(ens_members=len(dirs), ens_spread=spread, ens_spread_ratio=spread / result['rmse'],
+    result.update(ens_members=len(dirs), ens_spread=spread, ens_spread_ratio=spread / result.get('rmse', result.get('change_rmse', np.nan)),
                   ens_coverage=float(np.mean((target >= members.min(axis=0)) & (target <= members.max(axis=0)))))
     seeds = '+'.join(d.name.rsplit('_seed', 1)[1] for d in dirs)
     evaluate.save_row(result, f'{args.experiment}_ens', f'{args.experiment}_ens', seeds)
@@ -131,12 +154,13 @@ if __name__ == '__main__':
     # the ensemble next to its members (their latest rows in results.csv)
     with open(evaluate.RESULTS_PATH, newline='') as f:
         latest = {row['run']: row for row in csv.DictReader(f)}
+    member_row = lambda d: f'{args.experiment}_seed{d.name.rsplit("_seed", 1)[1]}'    # x_last_seed42: the row train.py wrote
     columns = ['skill', 'skill_storm', 'rmse', 'rmse_d1_28', 'rmse_d85_111', 'storm_ratio_volume', 'storm_corr_volume',
                'incr7_skill', 'incr7_corr_volume']
     print(f'\n{"":24s}' + ''.join(f'{c:>20s}' for c in columns))
     for d in dirs:
-        row = latest.get(d.name, {})
-        print(f'{d.name:24s}' + ''.join(f'{float(row[c]):20.3f}' if row.get(c) not in (None, '') else f'{"-":>20s}' for c in columns))
+        row = latest.get(member_row(d), {})
+        print(f'{member_row(d):24s}' + ''.join(f'{float(row[c]):20.3f}' if row.get(c) not in (None, '') else f'{"-":>20s}' for c in columns))
     print(f'{"ensemble (mean of members)":24s}' + ''.join(f'{result.get(c, float("nan")):20.3f}' for c in columns))
     print(f'\nspread between members {spread:.1f} cm, {result["ens_spread_ratio"]:.2f} of the ensemble RMSE; '
           f'observations inside the members\' range: {result["ens_coverage"]:.0%} '

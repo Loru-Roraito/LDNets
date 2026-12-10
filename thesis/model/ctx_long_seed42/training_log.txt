@@ -1,0 +1,278 @@
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-09 13:13:20] epoch    0   -   training loss: 5.860e-01   -   validation loss 7.842e-01  *
+training (Adam)...
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-09 13:15:51] epoch    0   -   training loss: 5.860e-01   -   validation loss 7.842e-01  *
+training (Adam)...
+[2026-12-09 13:16:03] epoch   10   -   training loss: 3.225e-01   -   validation loss 4.554e-01  *
+[2026-12-09 13:16:15] epoch   20   -   training loss: 2.077e-01   -   validation loss 3.017e-01  *
+[2026-12-09 13:16:26] epoch   30   -   training loss: 1.407e-01   -   validation loss 2.137e-01  *
+[2026-12-09 13:16:38] epoch   40   -   training loss: 1.037e-01   -   validation loss 1.700e-01  *
+[2026-12-09 13:16:51] epoch   50   -   training loss: 8.443e-02   -   validation loss 1.385e-01  *
+[2026-12-09 13:17:04] epoch   60   -   training loss: 7.183e-02   -   validation loss 1.163e-01  *
+[2026-12-09 13:17:16] epoch   70   -   training loss: 6.268e-02   -   validation loss 1.027e-01  *
+[2026-12-09 13:17:28] epoch   80   -   training loss: 5.689e-02   -   validation loss 9.342e-02  *
+[2026-12-09 13:17:41] epoch   90   -   training loss: 5.283e-02   -   validation loss 8.589e-02  *
+[2026-12-09 13:17:53] epoch  100   -   training loss: 4.964e-02   -   validation loss 7.944e-02  *
+[2026-12-09 13:18:05] epoch  110   -   training loss: 4.703e-02   -   validation loss 7.392e-02  *
+[2026-12-09 13:18:17] epoch  120   -   training loss: 4.482e-02   -   validation loss 6.916e-02  *
+[2026-12-09 13:18:29] epoch  130   -   training loss: 4.292e-02   -   validation loss 6.500e-02  *
+[2026-12-09 13:18:42] epoch  140   -   training loss: 4.126e-02   -   validation loss 6.134e-02  *
+[2026-12-09 13:18:54] epoch  150   -   training loss: 3.979e-02   -   validation loss 5.810e-02  *
+[2026-12-09 13:19:06] epoch  160   -   training loss: 3.850e-02   -   validation loss 5.523e-02  *
+[2026-12-09 13:19:18] epoch  170   -   training loss: 3.739e-02   -   validation loss 5.274e-02  *
+[2026-12-09 13:19:30] epoch  180   -   training loss: 3.642e-02   -   validation loss 5.062e-02  *
+[2026-12-09 13:19:42] epoch  190   -   training loss: 3.559e-02   -   validation loss 4.885e-02  *
+[2026-12-09 13:19:54] epoch  200   -   training loss: 3.485e-02   -   validation loss 4.735e-02  *
+[2026-12-09 13:20:06] epoch  210   -   training loss: 3.420e-02   -   validation loss 4.605e-02  *
+[2026-12-09 13:20:18] epoch  220   -   training loss: 3.361e-02   -   validation loss 4.491e-02  *
+[2026-12-09 13:20:30] epoch  230   -   training loss: 3.308e-02   -   validation loss 4.389e-02  *
+[2026-12-09 13:20:43] epoch  240   -   training loss: 3.259e-02   -   validation loss 4.296e-02  *
+[2026-12-09 13:20:54] epoch  250   -   training loss: 3.214e-02   -   validation loss 4.212e-02  *
+[2026-12-09 13:21:08] epoch  260   -   training loss: 3.173e-02   -   validation loss 4.134e-02  *
+[2026-12-09 13:21:21] epoch  270   -   training loss: 3.135e-02   -   validation loss 4.063e-02  *
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+[2026-12-09 13:21:50] epoch  280   -   training loss: 3.099e-02   -   validation loss 3.996e-02  *
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-09 13:24:16] epoch    0   -   training loss: 5.860e-01   -   validation loss 7.842e-01  *
+training (Adam)...
+[2026-12-09 13:24:34] epoch   10   -   training loss: 3.225e-01   -   validation loss 4.554e-01  *
+[2026-12-09 13:24:52] epoch   20   -   training loss: 2.077e-01   -   validation loss 3.017e-01  *
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-09 13:26:18] epoch    0   -   training loss: 5.860e-01   -   validation loss 7.842e-01  *
+training (Adam)...
+[2026-12-09 13:26:36] epoch   10   -   training loss: 3.225e-01   -   validation loss 4.554e-01  *
+[2026-12-09 13:26:54] epoch   20   -   training loss: 2.077e-01   -   validation loss 3.017e-01  *
+[2026-12-09 13:27:30] epoch   30   -   training loss: 1.407e-01   -   validation loss 2.137e-01  *
+[2026-12-09 13:27:52] epoch   40   -   training loss: 1.037e-01   -   validation loss 1.700e-01  *
+[2026-12-09 13:28:21] epoch   50   -   training loss: 8.443e-02   -   validation loss 1.385e-01  *
+PCA of the day-0 profile: 10 components, 95% of the variance of the training profiles
+train: 159 windows
+valid: 44 windows
+test : 159 windows
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 32)             │           960 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         1,056 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 5)              │           165 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,181 (17.04 KB)
+ Trainable params: 2,181 (17.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                 │ (None, None, None, 24) │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, None, None, 24) │           600 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (Dense)                 │ (None, None, None, 1)  │            25 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,353 (18.38 KB)
+ Trainable params: 2,353 (18.38 KB)
+ Non-trainable params: 0 (0.00 B)
+Tracing functions with autograph...
+Tracing completed.
+[2026-12-09 13:29:58] epoch    0   -   training loss: 5.860e-01   -   validation loss 7.842e-01  *
+training (Adam)...
+[2026-12-09 13:30:16] epoch   10   -   training loss: 3.225e-01   -   validation loss 4.554e-01  *
+[2026-12-09 13:30:34] epoch   20   -   training loss: 2.077e-01   -   validation loss 3.017e-01  *
+[2026-12-09 13:31:08] epoch   30   -   training loss: 1.407e-01   -   validation loss 2.137e-01  *
+[2026-12-09 13:31:30] epoch   40   -   training loss: 1.037e-01   -   validation loss 1.700e-01  *
+[2026-12-09 13:32:12] epoch   50   -   training loss: 8.443e-02   -   validation loss 1.385e-01  *
+[2026-12-09 13:33:26] epoch   60   -   training loss: 7.183e-02   -   validation loss 1.163e-01  *
+[2026-12-09 13:34:43] epoch   70   -   training loss: 6.268e-02   -   validation loss 1.027e-01  *
+[2026-12-09 13:36:04] epoch   80   -   training loss: 5.689e-02   -   validation loss 9.342e-02  *
+[2026-12-09 13:37:23] epoch   90   -   training loss: 5.283e-02   -   validation loss 8.589e-02  *
+[2026-12-09 13:38:33] epoch  100   -   training loss: 4.964e-02   -   validation loss 7.944e-02  *
+[2026-12-09 13:39:47] epoch  110   -   training loss: 4.703e-02   -   validation loss 7.392e-02  *
+[2026-12-09 13:41:01] epoch  120   -   training loss: 4.482e-02   -   validation loss 6.916e-02  *
+[2026-12-09 13:42:14] epoch  130   -   training loss: 4.292e-02   -   validation loss 6.500e-02  *
+[2026-12-09 13:43:30] epoch  140   -   training loss: 4.126e-02   -   validation loss 6.134e-02  *
+[2026-12-09 13:44:54] epoch  150   -   training loss: 3.979e-02   -   validation loss 5.810e-02  *
+[2026-12-09 13:46:03] epoch  160   -   training loss: 3.850e-02   -   validation loss 5.523e-02  *
+[2026-12-09 13:47:28] epoch  170   -   training loss: 3.739e-02   -   validation loss 5.274e-02  *
+[2026-12-09 13:48:48] epoch  180   -   training loss: 3.642e-02   -   validation loss 5.062e-02  *

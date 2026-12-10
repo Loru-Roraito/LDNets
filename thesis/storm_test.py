@@ -68,7 +68,7 @@ import events
 from network import utils
 
 _, _, test = common.load_datasets()
-model = ensemble.EnsembleModel.load(member_dirs)
+model = ensemble.EnsembleModel.load(member_dirs, settings.get('WEIGHTS', 'trained_model'))
 if len(member_dirs) > 1:
     print(f'ensemble of {", ".join(d.name for d in member_dirs)}')
 raw = np.load(common.DATA_PATH, allow_pickle=True)[()]
@@ -79,6 +79,9 @@ names = [s['name'] for s in common.problem['input_signals']]
 saved_names = list(raw['sign_names'])
 raw['signal_columns'] = [saved_names.index(n) for n in names]
 h_columns = [i for i, n in enumerate(names) if n in ('hmean', 'htide', 'hmax')]     # H^2 signals (m2)
+memory = {n: names.index(n) for n in ('hema30', 'calmdays') if n in names}           # memory of past waves (MEMORY)
+if memory and not {'hmean', 'hmax'} <= set(names):
+    sys.exit('the memory signals are rebuilt from hmean and hmax, which this run does not use')
 if not h_columns:
     sys.exit('this run uses no wave-height signal')
 first_day = np.datetime64(common.START_DATE, 'D') + (np.asarray(raw['sample_dates'])[samples] // 24).astype('timedelta64[D]')
@@ -108,6 +111,27 @@ signals_raw = utils.normalize_back(np.asarray(case_data['inp_signals']), norm['i
 train_max = {c: raw['sign'][np.asarray(raw['split']) == 0][..., saved_names.index(names[c])].max() for c in h_columns}
 
 
+def update_memory(modified, original, start, memory_days=30, storm_h=2.71, cap=60):
+    """Rebuilds the memory signals of one window [days x signals] from the storm start on, as parse.py does, so that
+    they follow the scaled storm: the moving average changes by the propagated difference of the daily mean H^2, and
+    the days since the last storm day restart where the scaled daily max H reaches the threshold."""
+    if 'hema30' in memory:
+        col, h = memory['hema30'], names.index('hmean')
+        delta = 0.0
+        for d in range(start, len(modified)):
+            delta = delta * (1 - 1 / memory_days) + (modified[d, h] - original[d, h]) / memory_days
+            modified[d, col] = original[d, col] + delta
+    if 'calmdays' in memory:            # counted on the scaled and on the original storm alike, and the difference added:
+        col, h = memory['calmdays'], names.index('hmax')       # unchanged wherever scaling leaves the storm days as they were
+        def count(h2_max):
+            calm, counts = original[start - 1, col], []
+            for d in range(start, len(modified)):
+                calm = 0.0 if h2_max[d] >= storm_h ** 2 else min(calm + 1, cap)
+                counts.append(calm)
+            return np.array(counts)
+        modified[start:, col] = np.clip(original[start:, col] + count(modified[:, h]) - count(original[:, h]), 0, cap)
+
+
 def run(factor):
     """Prediction with the storm days scaled by factor[i] (np.nan = storm removed) -> volume [cases x days],
     profiles [cases x days x points], share of the scaled storm days beyond the training data."""
@@ -121,6 +145,7 @@ def run(factor):
             else:
                 modified[i, days, col] = signals_raw[i, days, col] * factor[i] ** 2
             beyond.append(np.mean(modified[i, days, col] > train_max[col]))
+        update_memory(modified[i], signals_raw[i], int(c['start']))
     dataset = dict(case_data)
     dataset['inp_signals'] = tf.constant(utils.normalize_forw(modified, norm['inp_signals_min'], norm['inp_signals_max'], axis=2), tf.float64)
     profiles = utils.normalize_back(np.asarray(model(dataset)), norm['out_fields_min'], norm['out_fields_max'], axis=3)[..., 0]

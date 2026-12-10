@@ -148,13 +148,32 @@ h_quality = (~np.isnan(hs)).sum(axis=1) / WAVE_N
 t_quality = (~np.isnan(ts)).sum(axis=1) / WAVE_N
 dir_quality = (~np.isnan(dirs)).sum(axis=1) / WAVE_N
 
+# memory of past waves, from past and present days only: how much wave energy the beach has had lately, and how
+# long it has had to rebuild since the last storm day (common.py: MEMORY)
+MEMORY_DAYS = 30      # time scale (days) of the exponential moving average of the daily mean H^2
+STORM_H = 2.71        # storm threshold, m (95th percentile of H, as in events.py)
+CALM_CAP = 60         # days since the last storm day are counted up to this
+
+def wave_memory(h2_mean, h2_max):
+    ema, calm = np.empty(N_DAYS), np.empty(N_DAYS)
+    e, c = np.nan, CALM_CAP
+    for d in range(N_DAYS):
+        if not np.isnan(h2_mean[d]):                     # days without waves keep the last value
+            e = h2_mean[d] if np.isnan(e) else e + (h2_mean[d] - e) / MEMORY_DAYS
+        c = 0 if (not np.isnan(h2_max[d]) and h2_max[d] >= STORM_H ** 2) else min(c + 1, CALM_CAP)
+        ema[d], calm[d] = e, c
+    return ema, calm
+
+hs_ema, calm_days = wave_memory(hs_mean, hs_max)
+
 values = {
     "hmean": hs_mean,       "htide": hs_tide,       "hmax": hs_max,
     "tmean": ts_mean,       "ttide": ts_tide,       "tmax": ts_max,
     "dirmean": dirs_mean,   "dirtide": dirs_tide,   "dirmax": dirs_max,
     "tidemean": tides_mean, "tidetide": tides_tide, "tidemax": tides_max,
+    "hema30": hs_ema,       "calmdays": calm_days,
 }
-sign_names = list(values)    # all 12 signals are saved; common.py picks the ones switched on
+sign_names = list(values)    # all 14 signals are saved; common.py picks the ones switched on
 signals = np.column_stack([values[name] for name in sign_names])
 
 for column in signals.T:

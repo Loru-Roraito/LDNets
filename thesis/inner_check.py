@@ -52,7 +52,10 @@ model = common.LDNetModel.load(common.problem, common.normalization, common.num_
 norm = utils.analyze_normalization(common.problem, common.normalization)
 half_range = float(np.mean(norm['out_fields_max'] - norm['out_fields_min'])) / 2
 with_context = int(np.sum(np.asarray(test['ctx_mask']).sum(axis=1) > 0))
-print(f'{args.run}: trained with {common.INNER_STEPS} inner steps of {common.INNER_SIZE:g}; '
+learned = model.log_inner_size is not None
+trained_size = ', '.join(f'{s:.3g}' for s in np.exp(model.log_inner_size.numpy())) + ' (learned)' if learned else f'{common.INNER_SIZE:g}'
+print(f'{args.run}: trained with {common.INNER_STEPS} inner steps of {trained_size}, fitting '
+      f'{f"{common.CONTEXT_PARAMS} context parameters" if common.CONTEXT_PARAMS else "the starting state"}; '
       f'{common.META_CONTEXT_DAYS} context days; {with_context} of {test["num_samples"]} test windows have a context survey')
 
 # 1. context fit
@@ -67,10 +70,15 @@ print('  removed: share of the squared context error removed by the steps (negat
 # 2. test scores with the fit at test time
 if args.skill:
     columns = ['skill', 'skill_storm', 'rmse_d1_28', 'rmse_d85_111', 'storm_ratio_volume', 'storm_corr_volume', 'incr7_skill', 'ctx_rms_fitted']
-    print(f'\n2. test scores with the start state fitted at test time ({args.steps} steps):')
+    print(f'\n2. test scores with the {"context parameters" if common.CONTEXT_PARAMS else "start state"} fitted at test time ({args.steps} steps):')
     print(f'  {"":16s}' + ''.join(f'{c:>20s}' for c in columns))
+    trained = model.log_inner_size.numpy().copy() if learned else None
     for size in [None] + args.skill:
         common.INNER_STEPS, common.INNER_SIZE = (0, 0.0) if size is None else (args.steps, size)
+        if learned and size is not None:                       # a given size replaces the learned ones
+            model.log_inner_size.assign(np.full_like(trained, np.log(size)))
         result = evaluate.metrics(model, test)
+        if learned:
+            model.log_inner_size.assign(trained)
         name = 'no fit' if size is None else f'size {size:g}'
         print(f'  {name:16s}' + ''.join(f'{result.get(c, float("nan")):20.3f}' for c in columns), flush=True)

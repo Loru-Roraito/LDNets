@@ -17,6 +17,8 @@ MAX = True # measured at max H
 MEAN = True
 PEAK = True # measured at max tide
 TIDE = True
+MEMORY = False # True: two more signals, memory of past waves (parse.py): hema30, the 30-day moving average of the daily
+               # mean H^2, and calmdays, the days since the last storm day (max H >= 2.71 m), up to 60
 PERCENTILE = 100
 dt = 24
 dt_base = 24
@@ -34,6 +36,14 @@ weight_direction = 0
 learning_rate = 1e-4
 KEEP_BEST = True   # False: save the last epoch's weights instead of the best validation epoch
 PATIENCE = 1000    # stop a phase after this many epochs without a better validation loss (0 = never)
+CHECKPOINT_EVERY = 0  # >0: save the weights every this many epochs in the run's checkpoints/ folder (checkpoints.py scores them)
+TARGET = 'profile'  # what the network predicts on each survey day: 'profile' (the elevation at every x), or one positive number,
+                    # the mean over the profile of |y(day) - y(earlier survey)| in cm: 'abs_change_week' against the latest survey
+                    # 7-10 days earlier (the first scalar model's total_change, divided by the 101 points), 'abs_change_day0'
+                    # against day 0. Computed from data.npy's profiles when loading; needs RESIDUAL, REC_PROFILE, META_CONTEXT,
+                    # INCR_WEIGHT, VOLUME_WEIGHT and POINTS_SUBSAMPLE off; scored by evaluate.change_metrics
+VALID_SMOOTH = 0   # >0: pick the best epoch on the validation loss averaged over this many epochs on either side
+                   # (e.g. 50: 11 checks), so that one lucky dip of the 44 validation windows does not decide
 
 # ideas from the LDNet paper test cases (TestCase_2-4); the defaults reproduce the earlier behaviour
 ALPHA_REG = 0          # L2 penalty on the weights, training loss only (TestCase_3: 4.7e-3, TestCase_4: 1.3e-3)
@@ -60,8 +70,24 @@ META_CONTEXT = False   # True (with RESIDUAL): meta-learn the starting latent st
                        # starts from the fitted state at day 0. Uses past data only; day 0 stays exact.
 META_CONTEXT_DAYS = 14 # how many of the context days stored in data.npy (the last ones, right before day 0) a run uses
 META_POINT_STEP = 3    # context fit on every 3rd profile point (34 of 101), to keep the inner loop cheap
-RESIDUAL = False       # True: profile(t) = day-0 survey + NNrec(s(t)) - NNrec(s(0)), with s(0) = 0: the network predicts the
+CONTEXT_PARAMS = 0     # >0 (with RESIDUAL and META_CONTEXT): CAVIA (Zintgraf et al., 2019). Each window gets this many context
+                       # parameters, extra inputs of NNdyn, zero at the start; the inner loop (INNER_STEPS of INNER_SIZE) fits
+                       # them, not the starting state, to the context surveys, and the forecast runs with the fitted values.
+                       # They change how the dynamics respond to the forcing, so the forecast cannot ignore them.
+INNER_LEARN_SIZE = False  # True (with CONTEXT_PARAMS): Meta-SGD (Li et al., 2017). The inner step size of each context parameter
+                       # is trained with the networks, starting from INNER_SIZE, so training can strengthen the adaptation
+                       # instead of shrinking the parameters' effect. Saved as inner_size.npy beside the networks.
+RESIDUAL = False       # True: profile(t) = day-0 survey + NNrec(s(t)) - NNrec(s(0)), with s(0) = 0 (or NNenc's): the network predicts the
                        # change since day 0, so day 0 is exact and "no change" is the starting point (INNER_STEPS is ignored)
+ENCODER = False        # True: IC-LDNet with an encoder (Pizzamiglio et al., 2026, Sec. 2.4.1). NNenc maps the observed profile to
+                       # the first latent state of the dynamics, trained end to end with NNdyn and NNrec: the state at day 0, or
+                       # with META_CONTEXT at day -META_CONTEXT_DAYS (then the context forcing and any inner steps start from
+                       # it, not from zero). Its last layer starts at zero, so training starts from the model without encoder
+ENCODER_CONTEXT = True # True: NNenc also sees the change from the latest survey of the META_CONTEXT_DAYS days before day 0 to day 0,
+                       # and how many days before it was taken (zeros if none): the recent trend, not only the state
+ENCODER_POINT_STEP = 5 # NNenc reads every 5th profile point (21 of 101, every 25 m), to keep BFGS's matrix small
+ENCODER_WIDTH = 16     # two hidden layers of this width
+ENCODER_CHANGE_CM = 50 # context change divided by this, so that a typical change is of order 1
 
 # windows: data.npy holds windows every 7 days; each split keeps every STRIDE / 7-th one
 TRAIN_STRIDE = 28  # days; 7, 14, 28, ...
@@ -92,6 +118,8 @@ SIGNAL_TABLE = [     # name, switched on, {PERCENTILE: (min, max)}
     ("tidemean", MEAN and TIDE, {99: (1.50,  1.98), 99.9: (1.42,  2.15), 100: (1.39,  2.54)}),
     ("tidetide", PEAK and TIDE, {99: (1.80,  2.47), 99.9: (1.68,  2.65), 100: (1.05,  3.04)}),
     ("tidemax",  MAX and TIDE,  {99: (0.86,  2.33), 99.9: (0.70,  2.49), 100: (0.62,  3.04)}),
+    ("hema30",   MEMORY,        {99: (0.59,  4.73), 99.9: (0.59,  5.23), 100: (0.59,  5.78)}),
+    ("calmdays", MEMORY,        {99: (0.00, 60.00), 99.9: (0.00, 60.00), 100: (0.00, 60.00)}),
 ]
 
 SIGNAL_NAMES = [name for name, on, _ in SIGNAL_TABLE if on]
@@ -201,6 +229,8 @@ def make_dataset(raw, idx, subsample=0):
         dataset['ctx_view'] = view
         dataset['ctx_signals'] = tf.constant(ctx_signals, tf.float64)
         dataset['ctx_mask'] = tf.constant(np.asarray(raw['context_real'])[idx][:, last], tf.float64)
+    if ENCODER:
+        dataset['enc_features'] = encoder_features(raw, idx, dataset)
     real = np.asarray(raw['real'])[idx]
     mask = real & real[:, :1]        
     mask[:, 0] = False
@@ -257,12 +287,82 @@ def make_dataset(raw, idx, subsample=0):
     return dataset
 
 
+def encoder_features(raw, idx, dataset):
+    """Input of NNenc [windows x features]: the normalized day-0 profile at every ENCODER_POINT_STEP-th point and, with
+    ENCODER_CONTEXT, the change from the latest context survey to day 0 at the same points (/ ENCODER_CHANGE_CM), its age
+    (days before day 0 / META_CONTEXT_DAYS) and whether there is one."""
+    points = np.arange(0, dataset['num_points'], ENCODER_POINT_STEP)
+    features = [np.asarray(dataset['out_fields'])[:, 0, points, 0]]
+    if ENCODER_CONTEXT:
+        if 'context_output' not in raw:
+            raise KeyError("data.npy has no context: run parse.py again, or set ENCODER_CONTEXT = False")
+        days = raw['context_output'].shape[1]
+        if META_CONTEXT_DAYS > days:
+            raise ValueError(f"META_CONTEXT_DAYS = {META_CONTEXT_DAYS} but data.npy holds {days} context days")
+        last = slice(days - META_CONTEXT_DAYS, None)
+        context = np.asarray(raw['context_output'])[idx][:, last][:, :, points]           # cm [windows x days x points]
+        has = np.asarray(raw['context_real'])[idx][:, last].astype(bool)               # [windows x days], last = day -1
+        day0 = np.asarray(raw['output'])[idx][:, 0][:, points]                          # cm
+        change, age, found = np.zeros_like(day0, dtype=float), np.zeros(len(idx)), np.zeros(len(idx))
+        for w in range(len(idx)):
+            surveys = np.flatnonzero(has[w])
+            if len(surveys):
+                d = surveys[-1]
+                change[w] = (day0[w] - context[w, d]) / ENCODER_CHANGE_CM
+                age[w], found[w] = (META_CONTEXT_DAYS - d) / META_CONTEXT_DAYS, 1.0
+        features += [change, age[:, None], found[:, None]]
+    return tf.constant(np.concatenate(features, axis=1), tf.float64)
+
+
 def volume_above_zero(profile_cm, x):
     """Sand above y = 0 (m3/m) over the points x: differentiable (relu), works on numpy and tensors."""
     dx = float(x[1] - x[0])
     if isinstance(profile_cm, np.ndarray):
         return np.sum(np.maximum(profile_cm, 0), axis=-1) / 100 * dx
     return tf.reduce_sum(tf.nn.relu(profile_cm), axis=-1) / 100 * dx
+
+CHANGE_STATS = {}      # TARGET != 'profile': mean, monthly means and 95th percentile of the training targets (evaluate.py)
+
+
+def absolute_change(raw, since):
+    """[windows x days] mean |y(day) - y(earlier survey)| (cm), and where it is defined (a survey on the day and, for
+    'week', one 7-10 days earlier in the same window; for 'day0', day 0)."""
+    out, real = np.asarray(raw['output']), np.asarray(raw['real']).astype(bool)
+    target, has = np.zeros(real.shape), np.zeros(real.shape, bool)
+    for w in range(real.shape[0]):
+        days = np.flatnonzero(real[w])
+        for d in days[days >= 1]:
+            if since == 'day0':
+                earlier = [0] if real[w, 0] else []
+            else:
+                earlier = days[(days >= d - 10) & (days <= d - 7)]
+            if len(earlier):
+                target[w, d] = np.mean(np.abs(out[w, d] - out[w, earlier[-1]]))
+                has[w, d] = True
+    return target, has
+
+
+def use_change_target(raw, train_idx):
+    """TARGET = abs_change_*: replaces the profiles in raw by the target, one point per day, and sets its normalization."""
+    if TARGET not in ('abs_change_week', 'abs_change_day0'):
+        raise ValueError(f"TARGET must be 'profile', 'abs_change_week' or 'abs_change_day0', got {TARGET}")
+    on = [n for n, v in (('RESIDUAL', RESIDUAL), ('REC_PROFILE', REC_PROFILE), ('META_CONTEXT', META_CONTEXT), ('ENCODER', ENCODER), ('INCR_WEIGHT', INCR_WEIGHT),
+                         ('VOLUME_WEIGHT', VOLUME_WEIGHT), ('POINTS_SUBSAMPLE', POINTS_SUBSAMPLE)) if v]
+    if on:
+        raise ValueError(f"TARGET = {TARGET} predicts one number per survey, not a profile: switch off {on}")
+    target, has = absolute_change(raw, TARGET.rsplit('_', 1)[1])
+    day0 = np.asarray(raw['real'])[:, :1].astype(bool) & (np.arange(has.shape[1]) == 0)
+    raw['output'], raw['real'], raw['x'] = target[..., None], has | day0, np.array([0.0])
+    first = np.datetime64(START_DATE, 'D') + (np.asarray(raw['sample_dates']) // 24).astype('timedelta64[D]')
+    w, d = np.nonzero(has[train_idx])
+    values = target[train_idx][w, d]
+    month = (first[train_idx][w] + d.astype('timedelta64[D]')).astype('datetime64[M]').astype(int) % 12
+    CHANGE_STATS.update(mean=float(values.mean()), p95=float(np.percentile(values, 95)),
+                        month=[float(values[month == m].mean()) if np.any(month == m) else float(values.mean()) for m in range(12)])
+    normalization['output_fields']['y'] = {'min': 0.0, 'max': float(values.max())}
+    print(f"target {TARGET}: {has.sum()} survey days with a value; training mean {values.mean():.1f} cm, "
+          f"95th percentile {CHANGE_STATS['p95']:.1f} cm, max {values.max():.1f} cm")
+
 
 def load_datasets():
     raw = np.load(DATA_PATH, allow_pickle=True)[()]
@@ -296,6 +396,9 @@ def load_datasets():
         normalization['input_parameters'].update(season_sin={'min': -1.0, 'max': 1.0}, season_cos={'min': -1.0, 'max': 1.0})
     print(f"PCA of the day-0 profile: {n_PCA} components, {explained:.0f}% of the variance of the training profiles")
 
+    if TARGET != 'profile':
+        use_change_target(raw, indices[0])
+
     datasets = []
     for name, idx in zip(("train", "valid", "test"), indices):
         datasets.append(make_dataset(raw, idx, POINTS_SUBSAMPLE if name == "train" else 0))
@@ -319,7 +422,10 @@ class LDNetModel:
         self.dt_base = dt_base
         self.reconstruction_batch_size = reconstruction_batch_size
 
-        input_shape_dyn = (num_latent_states + len(problem['input_parameters']) + len(problem['input_signals']),)
+        self.context_params = CONTEXT_PARAMS if (RESIDUAL and META_CONTEXT) else 0
+        self.log_inner_size = tf.Variable(np.full(self.context_params, np.log(INNER_SIZE)), dtype=tf.float64, name='log_inner_size') \
+            if self.context_params and INNER_LEARN_SIZE else None
+        input_shape_dyn = (num_latent_states + len(problem['input_parameters']) + len(problem['input_signals']) + self.context_params,)
         self.NNdyn = tf.keras.Sequential([
             tf.keras.Input(shape=input_shape_dyn),
             tf.keras.layers.Dense(dyn_width, activation=tf.nn.tanh),
@@ -338,38 +444,84 @@ class LDNetModel:
             tf.keras.layers.Dense(rec_width, activation=tf.nn.tanh),
             tf.keras.layers.Dense(len(problem['output_fields']))
         ])
+
+        self.NNenc = None      # built last: NNdyn and NNrec start from the same weights as without an encoder (same seed)
+        if ENCODER:
+            n_points = len(range(0, 101, ENCODER_POINT_STEP))      # the profile has 101 points (-115 to 385 m)
+            self.NNenc = tf.keras.Sequential([
+                tf.keras.Input(shape=(n_points * (2 if ENCODER_CONTEXT else 1) + (2 if ENCODER_CONTEXT else 0),)),
+                tf.keras.layers.Dense(ENCODER_WIDTH, activation=tf.nn.tanh),
+                tf.keras.layers.Dense(ENCODER_WIDTH, activation=tf.nn.tanh),
+                tf.keras.layers.Dense(num_latent_states, kernel_initializer='zeros', bias_initializer='zeros'),
+            ])
  
     def summary(self):
         self.NNdyn.summary()
         self.NNrec.summary()
+        if self.NNenc is not None:
+            self.NNenc.summary()
  
     @property
     def trainable_variables(self):
-        return self.NNdyn.variables + self.NNrec.variables
+        return self.NNdyn.variables + self.NNrec.variables + ([self.log_inner_size] if self.log_inner_size is not None else []) \
+            + (self.NNenc.variables if self.NNenc is not None else [])
 
-    def context_states(self, dataset, start):
+    def start_state(self, dataset):
+        """First state of the dynamics: NNenc of the observed profile (ENCODER), else zero. It is the state at day 0, or with
+        META_CONTEXT at day -META_CONTEXT_DAYS, where the context run (and the inner loop, if any) starts."""
+        if self.NNenc is not None:
+            return self.NNenc(dataset['enc_features'])
+        return tf.zeros((dataset['num_samples'], self.num_latent_states), dtype=tf.float64)
+
+    def inner_size(self):
+        """Step size of the inner loop: INNER_SIZE, or one learned size per context parameter (INNER_LEARN_SIZE)."""
+        return tf.exp(self.log_inner_size) if self.log_inner_size is not None else INNER_SIZE
+
+    def dyn_input(self, state, dataset, signals, params=None):
+        """Input of NNdyn: latent state, parameters, the day's signals and, with CONTEXT_PARAMS, the context parameters."""
+        return tf.concat([state, dataset['inp_parameters'], signals] + ([params] if self.context_params else []), axis=-1)
+
+    def zero_params(self, dataset):
+        return tf.zeros((dataset['num_samples'], self.context_params), dtype=tf.float64) if self.context_params else None
+
+    def context_states(self, dataset, start, params=None):
         """Run the dynamics through the context days from `start` (the state at day -CONTEXT_DAYS).
         Returns the states at days -C .. -1 [windows x C x states] and the state at day 0."""
         dt_ref = self.normalization['time']['time_constant']
+        if params is None:
+            params = self.zero_params(dataset)
         state, history = start, []
         for i in range(dataset['ctx_signals'].shape[1]):
             history.append(state)
-            state = state + self.dt / dt_ref * self.NNdyn(tf.concat([state, dataset['inp_parameters'], dataset['ctx_signals'][:, i, :]], axis=-1))
+            state = state + self.dt / dt_ref * self.NNdyn(self.dyn_input(state, dataset, dataset['ctx_signals'][:, i, :], params))
         return tf.stack(history, axis=1), state
 
-    def context_error(self, dataset, start):
+    def context_error(self, dataset, start, params=None):
         """Per window: mean squared error of the predicted vs observed change between each context survey and day 0."""
         view = dataset['ctx_view']
-        history, state0 = self.context_states(dataset, start)
+        history, state0 = self.context_states(dataset, start, params)
         signals = dataset['ctx_signals']
         change = self.reconstruct_output(view, history, signals, _offset=True) \
             - self.reconstruct_output(view, tf.broadcast_to(state0[:, None], history.shape), signals, _offset=True)
         squared = tf.reduce_mean(tf.square(change - view['ctx_change']), axis=(2, 3)) * dataset['ctx_mask']   # [windows x C]
         return tf.reduce_sum(squared, axis=1) / tf.maximum(tf.reduce_sum(dataset['ctx_mask'], axis=1), 1.0)
 
+    def initial_conditions(self, dataset):
+        """State at day 0 and the context parameters of each window (None without CONTEXT_PARAMS)."""
+        if self.context_params:
+            start = self.start_state(dataset)
+            params = self.zero_params(dataset)
+            for _ in range(INNER_STEPS):
+                with tf.GradientTape() as tape:
+                    tape.watch(params)
+                    total = tf.reduce_sum(self.context_error(dataset, start, params))
+                params = params - self.inner_size() * tape.gradient(total, params)
+            return self.context_states(dataset, start, params)[1], params
+        return self.initial_state(dataset), None
+
     def initial_state(self, dataset):
         if RESIDUAL and META_CONTEXT:
-            start = tf.zeros((dataset['num_samples'], self.num_latent_states), dtype=tf.float64)
+            start = self.start_state(dataset)
             for _ in range(INNER_STEPS):
                 with tf.GradientTape() as tape:
                     tape.watch(start)
@@ -377,10 +529,10 @@ class LDNetModel:
                 start = start - INNER_SIZE * tape.gradient(total, start)
             return self.context_states(dataset, start)[1]
         if RESIDUAL:
-            return tf.zeros((dataset['num_samples'], self.num_latent_states), dtype=tf.float64)
+            return self.start_state(dataset)
         observed = dataset['out_fields'][:, 0, :, :]
         signals_0 = dataset['inp_signals'][:, 0, :]
-        state = tf.zeros((dataset['num_samples'], self.num_latent_states), dtype=tf.float64)
+        state = self.start_state(dataset)
         for _ in range(INNER_STEPS):
             with tf.GradientTape() as tape:
                 tape.watch(state)
@@ -393,38 +545,43 @@ class LDNetModel:
         """Diagnostic of the context fit (RESIDUAL + META_CONTEXT), run eagerly outside training. Returns the mean context
         error (normalized units, windows with at least one context survey) before each of the `steps` inner steps and
         after the last [steps + 1], and the mean norm of the per-window gradient at the first step.
-        steps, size: default INNER_STEPS, INNER_SIZE."""
+        steps, size: default INNER_STEPS, INNER_SIZE. With CONTEXT_PARAMS the steps fit the context parameters."""
         if not (RESIDUAL and META_CONTEXT):
             raise ValueError('inner_trace needs RESIDUAL and META_CONTEXT')
         steps = INNER_STEPS if steps is None else steps
-        size = INNER_SIZE if size is None else size
+        size = (self.inner_size() if self.context_params else INNER_SIZE) if size is None else size
         has = tf.reduce_sum(dataset['ctx_mask'], axis=1) > 0
-        start = tf.zeros((dataset['num_samples'], self.num_latent_states), dtype=tf.float64)
+        start = self.start_state(dataset)
+        params = self.zero_params(dataset)
         errors, grad_norm = [], None
         for k in range(steps + 1):
+            fitted = params if self.context_params else start
             with tf.GradientTape() as tape:
-                tape.watch(start)
-                error = self.context_error(dataset, start)
+                tape.watch(fitted)
+                error = self.context_error(dataset, start, params) if self.context_params else self.context_error(dataset, fitted)
                 total = tf.reduce_sum(error)
             errors.append(float(tf.reduce_mean(tf.boolean_mask(error, has))))
             if k == steps and grad_norm is not None:
                 break
-            grad = tape.gradient(total, start)
+            grad = tape.gradient(total, fitted)
             if grad_norm is None:
                 grad_norm = float(tf.reduce_mean(tf.norm(tf.boolean_mask(grad, has), axis=1)))
             if k == steps:
                 break
-            start = start - size * grad
+            if self.context_params:
+                params = params - size * grad
+            else:
+                start = start - size * grad
         return np.array(errors), grad_norm
 
     def evolve_dynamics(self, dataset):
-        state = self.initial_state(dataset)
+        state, params = self.initial_conditions(dataset)
         state_history = tf.TensorArray(tf.float64, size=dataset['num_times'])
         state_history = state_history.write(0, state)
         dt_ref = self.normalization['time']['time_constant']
  
         for i in tf.range(dataset['num_times'] - 1):
-            state = state + self.dt / dt_ref * self.NNdyn(tf.concat([state, dataset['inp_parameters'], dataset['inp_signals'][:, i, :]], axis=-1))
+            state = state + self.dt / dt_ref * self.NNdyn(self.dyn_input(state, dataset, dataset['inp_signals'][:, i, :], params))
             state_history = state_history.write(i + 1, state)
  
         return tf.transpose(state_history.stack(), perm=(1, 0, 2))
@@ -475,7 +632,7 @@ class LDNetModel:
         day0 = tf.gather(dataset['out_fields'][:, 0], idx[:, 0])                           # [M x points x fields]
         if point_idx is not None:
             day0 = tf.gather(day0, point_idx, batch_dims=1)
-        if self.rec_signals or self.rec_profile or META_CONTEXT:      # the offset depends on the row: one more evaluation per row
+        if self.rec_signals or self.rec_profile or META_CONTEXT or ENCODER:   # the offset depends on the row: one more evaluation per row
             offset = self._reconstruct_at(dataset, tf.broadcast_to(states[:, :1], states.shape), idx, point_idx, chunk)
         else:                     # NNrec(0, x) is the same for every row: evaluate it once
             points = tf.convert_to_tensor(dataset['points_full'][0, 0], tf.float64)
@@ -528,6 +685,10 @@ class LDNetModel:
         # Keras 3 native format requires the .keras extension.
         self.NNdyn.save(str(model_dir / 'NNdyn.keras'))
         self.NNrec.save(str(model_dir / 'NNrec.keras'))
+        if self.log_inner_size is not None:
+            np.save(model_dir / 'inner_size.npy', np.exp(self.log_inner_size.numpy()))
+        if self.NNenc is not None:
+            self.NNenc.save(str(model_dir / 'NNenc.keras'))
  
     @classmethod
     def load(
@@ -551,6 +712,10 @@ class LDNetModel:
         )
         model.NNdyn = tf.keras.models.load_model(str(model_dir / 'NNdyn.keras'))
         model.NNrec = tf.keras.models.load_model(str(model_dir / 'NNrec.keras'))
+        if model.log_inner_size is not None and (model_dir / 'inner_size.npy').exists():
+            model.log_inner_size.assign(np.log(np.load(model_dir / 'inner_size.npy')))
+        if model.NNenc is not None:
+            model.NNenc = tf.keras.models.load_model(str(model_dir / 'NNenc.keras'))
         return model
 
 epsilon = 1e-4     

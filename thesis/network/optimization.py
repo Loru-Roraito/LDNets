@@ -1,3 +1,4 @@
+from collections import deque
 from datetime import datetime
 
 import numpy as np
@@ -19,9 +20,11 @@ class OptimizationProblem():
 
     The weights with the lowest validation loss (checked every 10 epochs) are kept in memory:
     call restore_best() before saving. With patience > 0, a phase stops when the validation loss
-    has not improved for `patience` epochs.
+    has not improved for `patience` epochs. With smooth > 0, each check is judged by the mean validation
+    loss of the checks within `smooth` epochs on either side, and the weights of the centre epoch are kept:
+    a noisy validation curve then picks a lasting minimum instead of a lucky dip.
     """
-    def __init__(self, variables, loss_train, loss_valid, patience=0):
+    def __init__(self, variables, loss_train, loss_valid, patience=0, smooth=0):
         """
         Parameters
         ----------
@@ -33,11 +36,15 @@ class OptimizationProblem():
             Callable returning the loss function on the validation dataset.
         patience
             Epochs without improvement of the validation loss before a phase stops (0 = never).
+        smooth
+            Epochs on either side of a check averaged to judge it (0 = no smoothing; rounded to a multiple of 10).
         """
         self.variables = variables if isinstance(variables, (list, tuple)) else [variables]
         self.loss_train = loss_train
         self.loss_valid = loss_valid
         self.patience = patience
+        self.smooth_checks = int(smooth) // 10                          # checks on each side of the centre
+        self.recent = deque(maxlen=2 * self.smooth_checks + 1)         # (epoch, weights) of the last checks
         self.stitcher = VariablesStitcher(self.variables)
 
         self.compile()
@@ -50,6 +57,8 @@ class OptimizationProblem():
         self.best_iteration = 0
         self.best_params = None
         self.extra_log = None          # optional function returning text, printed every 100 epochs (train.py: inner fit)
+        self.checkpoint_every = 0      # with checkpoint_fn: called with the epoch every this many epochs (train.py: CHECKPOINT_EVERY)
+        self.checkpoint_fn = None
         self.iteration_callback()
 
     def compile(self):
@@ -90,16 +99,27 @@ class OptimizationProblem():
             self.iterations_history.append(self.iteration)
             self.loss_train_history.append(float(self.ag_train_loss() if loss_train is None else loss_train))
             self.loss_valid_history.append(float(self.ag_valid_loss()))
-            if self.loss_valid_history[-1] < self.best_loss_valid:
+            mark = ''
+            if self.smooth_checks:
+                self.recent.append((self.iteration, self.stitcher.stitch(self.variables).numpy()))
+                if len(self.recent) == self.recent.maxlen:
+                    smoothed = float(np.mean(self.loss_valid_history[-self.recent.maxlen:]))
+                    if smoothed < self.best_loss_valid:
+                        self.best_loss_valid = smoothed
+                        self.best_iteration, self.best_params = self.recent[self.smooth_checks]
+                        mark = '  * smoothed %1.3e, best epoch %d' % (smoothed, self.best_iteration)
+            elif self.loss_valid_history[-1] < self.best_loss_valid:
                 self.best_loss_valid = self.loss_valid_history[-1]
                 self.best_iteration = self.iteration
                 self.best_params = self.stitcher.stitch(self.variables).numpy()
+                mark = '  *'
             timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             print('[%s] epoch% 5d   -   training loss: %1.3e   -   validation loss %1.3e%s' %
-                  (timestamp, self.iteration, self.loss_train_history[-1], self.loss_valid_history[-1],
-                   '  *' if self.best_iteration == self.iteration else ''))
+                  (timestamp, self.iteration, self.loss_train_history[-1], self.loss_valid_history[-1], mark))
             if self.extra_log is not None and self.iteration % 100 == 0:
                 print(self.extra_log())
+            if self.checkpoint_fn is not None and self.checkpoint_every and self.iteration % self.checkpoint_every == 0:
+                self.checkpoint_fn(self.iteration)
         self.iteration += 1
         if self.patience and self.iteration - self.best_iteration > self.patience:
             raise EarlyStop()
@@ -108,7 +128,8 @@ class OptimizationProblem():
         """Puts back the weights with the lowest validation loss."""
         if self.best_params is not None:
             self.stitcher.update_variables(self.best_params)
-            print('restored the weights of epoch %d (validation loss %1.3e)' % (self.best_iteration, self.best_loss_valid))
+            print('restored the weights of epoch %d (%svalidation loss %1.3e)' %
+                  (self.best_iteration, 'smoothed ' if self.smooth_checks else '', self.best_loss_valid))
         
     def optimize_keras(self, num_epochs, optimizer):
         try:

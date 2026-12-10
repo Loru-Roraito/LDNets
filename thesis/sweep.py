@@ -39,11 +39,28 @@ BASE = {
     "learning_rate": 1e-3,
     "num_epochs_Adam": 100,
     "num_epochs_BFGS": 4000,
-    "PATIENCE": 1000,
+    "PATIENCE": 300,
     "TRAIN_STRIDE": 28,
 }
 
 # stage: (what it tests, {experiment name: settings changed from BASE})
+
+TRAINING_KEYS = {'learning_rate', 'num_epochs_Adam', 'num_epochs_BFGS', 'PATIENCE', 'TRAIN_STRIDE',
+                 'KEEP_BEST', 'VALID_SMOOTH', 'CHECKPOINT_EVERY'}
+
+def _member(experiment, **changes):
+    """Model settings of a trained experiment (read from its seed-42 run), with some changed.
+    Training settings (epochs, patience, stride...) are left out: BASE and --base set them, as for any other stage."""
+    path = MODEL_ROOT / f'{experiment}_seed42' / 'settings.json'
+    if not path.exists():
+        print(f'sweep.py: {path} not found')
+        return {'MISSING_RUN': experiment}
+    overrides = json.loads(path.read_text())['OVERRIDES']
+    return {**{k: v for k, v in overrides.items()
+               if k != 'SEED' and k not in BASE and k not in TRAINING_KEYS}, **changes}
+
+FINAL_MIX = ['pu5_tau7d_incr10', 'rec_w3_d28', 'ctx_nofit', 'mem_ctx']
+
 STAGES = {
     1: ("seed spread of the base configuration", {
         "base": {},
@@ -158,6 +175,43 @@ STAGES = {
                             "INCR_LAG": [[7, 10], [25, 31]]},
         "incr_month_only": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
                             "INCR_LAG": [25, 31]},
+    }),
+    21: ("CAVIA context parameters on top of ctx_nofit", {
+        "cavia4":     {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                       "META_CONTEXT": True, "CONTEXT_PARAMS": 4, "INNER_STEPS": 3, "INNER_SIZE": 1},
+        "cavia4_sgd": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                       "META_CONTEXT": True, "CONTEXT_PARAMS": 4, "INNER_STEPS": 3, "INNER_SIZE": 1, "INNER_LEARN_SIZE": True},
+    }),
+    22: ("memory of past waves (30-day wave energy, days since the last storm)", {
+        "mem":     {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                    "MEMORY": True},
+        "mem_ctx": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                    "MEMORY": True, "META_CONTEXT": True, "INNER_STEPS": 0},
+    }),
+    23: ("best epoch chosen on the smoothed validation loss", {
+        "smooth50":  {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                      "VALID_SMOOTH": 50},
+        "smooth100": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                      "VALID_SMOOTH": 100},
+    }),
+    24: ("long Adam training as in the meta-learning paper, last epoch kept", {
+        "meta_long": {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                      "META_CONTEXT": True, "INNER_STEPS": 3, "INNER_SIZE": 3,
+                      "learning_rate": 1e-4, "num_epochs_Adam": 10000, "num_epochs_BFGS": 0,
+                      "KEEP_BEST": False, "PATIENCE": 0, "CHECKPOINT_EVERY": 1000},
+        "ctx_long":  {"RESIDUAL": True, "POINTS_SUBSAMPLE": 30, "REC_PROFILE": True, "UPPER_WEIGHT": 5, "dt_base": 168, "INCR_WEIGHT": 10,
+                      "META_CONTEXT": True, "INNER_STEPS": 0,
+                      "learning_rate": 1e-4, "num_epochs_Adam": 10000, "num_epochs_BFGS": 0,
+                      "KEEP_BEST": False, "PATIENCE": 0, "CHECKPOINT_EVERY": 1000},
+    }),
+    25: ("one number instead of a profile: mean absolute profile change", {
+        "abs_week": {"TARGET": "abs_change_week", "dt_base": 168},
+        "abs_day0": {"TARGET": "abs_change_day0", "dt_base": 168},
+    }),
+    26: ("initial state as in Pizzamiglio et al. (2026) on the four members of the final model: "
+         "encoder (_enc) or inner loop on the context surveys (_meta, 3 steps of 3)", {
+        **{f"{m}_enc": _member(m, ENCODER=True) for m in FINAL_MIX},
+        **{f"{m}_meta": _member(m, META_CONTEXT=True, INNER_STEPS=3, INNER_SIZE=3) for m in FINAL_MIX},
     }),
 }
 

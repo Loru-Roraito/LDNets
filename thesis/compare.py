@@ -4,6 +4,7 @@ Compare seed ensembles on the test set with confidence intervals, and try ensemb
     python thesis/compare.py pu5_tau7d_incr10 rec_w3_d28                  # rec_w3_d28 against pu5_tau7d_incr10
     python thesis/compare.py pu5_tau7d_incr10 rec_w3_d28 ctx_nofit --mix  # also the mean of the three
     python thesis/compare.py pu5_tau7d_incr10@42+43+44 pu5_tau7d_incr10@45+46+47
+    python thesis/compare.py a,b,c,d a_enc,b_enc,c_enc,d_enc            # a comma joins ensembles into their mean
 
 Each name is an ensemble saved by ensemble.py (thesis/model/<name>_ens/test_prediction.npz, or name@seeds for one
 made with --seeds): run ensemble.py first. Nothing is retrained or written to results.csv.
@@ -20,7 +21,7 @@ import sys
 from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-parser.add_argument('names', nargs='+', help='ensembles (experiment names, or name@seeds); the first is the reference')
+parser.add_argument('names', nargs='+', help='ensembles (experiment names, or name@seeds; a,b = the mean of a and b); the first is the reference')
 parser.add_argument('--mix', action='store_true', help='also score the mean of all the listed ensembles')
 parser.add_argument('--block', type=int, default=16, help='consecutive test windows per bootstrap block (default 16)')
 parser.add_argument('--resamples', type=int, default=2000)
@@ -36,11 +37,11 @@ def prediction_path(name):
     return experiment, THESIS / 'model' / f'{experiment}_ens' / (f'test_prediction_{seeds}.npz' if seeds else 'test_prediction.npz')
 
 
-paths = [prediction_path(n) for n in args.names]
-for name, (_, path) in zip(args.names, paths):
-    if not path.exists():
-        sys.exit(f'{path} not found: run  python thesis/ensemble.py {name.replace("@", " --seeds ").replace("+", " ")}')
-_, settings = ensemble.find_members(paths[0][0])
+parts = {name: name.split(',') for name in args.names}       # a,b,c: the mean of the ensembles a, b and c
+for part in [p for name in args.names for p in parts[name]]:
+    if not prediction_path(part)[1].exists():
+        sys.exit(f'{prediction_path(part)[1]} not found: run  python thesis/ensemble.py {part.replace("@", " --seeds ").replace("+", " ")}')
+_, settings = ensemble.find_members(prediction_path(parts[args.names[0]][0])[0])
 ensemble.use_settings(settings)
 
 import numpy as np
@@ -74,12 +75,16 @@ class SavedPrediction:
 
 
 entries = {}
-for name, (_, path) in zip(args.names, paths):
-    saved = np.load(path)
-    if not np.array_equal(saved['sample_indices'], samples):
-        sys.exit(f'{path} was made on other test windows: run ensemble.py again')
-    entries[name] = saved['prediction'].astype(np.float64)
-    print(f'{name}: seeds {saved["seeds"]}')
+for name in args.names:
+    members = []
+    for part in parts[name]:
+        path = prediction_path(part)[1]
+        saved = np.load(path)
+        if not np.array_equal(saved['sample_indices'], samples):
+            sys.exit(f'{path} was made on other test windows: run ensemble.py again')
+        members.append(saved['prediction'].astype(np.float64))
+        print(f'{part}: seeds {saved["seeds"]}')
+    entries[name] = np.mean(members, axis=0)
 if args.mix and len(entries) > 1:
     entries['mix (' + ' + '.join(args.names) + ')'] = np.mean(list(entries.values()), axis=0)
 
